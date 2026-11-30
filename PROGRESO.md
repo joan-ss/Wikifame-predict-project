@@ -426,6 +426,52 @@ Incorporé **14.120 predicciones**, con **1.102 avisos en validación** y **978 
 python scripts/build_results_html.py --history
 ```
 
+## Ablación progresiva de variables en una rama experimental
+
+**Completada en `experiment/reduccio-variables`.** El script [ablate_peak_risk.py](scripts/ablate_peak_risk.py) compara el HistGradientBoosting global completo con siete reducciones progresivas. Conserva las 29.000 filas de entrenamiento y las 7.000 de validación, la semilla 42 y los hiperparámetros del modelo seleccionado: 320 iteraciones, aprendizaje 0,05, cuatro hojas, mínimo 60 muestras por hoja y L2 de 5. Cada variante se vuelve a entrenar sin las columnas retiradas en el transformador; los CSV originales se conservan para reproducir todas las variantes.
+
+El modelo completo también se reentrena con el mismo entorno local que los reducidos (Python 3.12.4, scikit-learn 1.4.2, NumPy 1.26.4). Así no se confunde la reducción de variables con la incompatibilidad del modelo anterior, guardado con scikit-learn 1.9.1. El completo obtiene AUC 0,746225 y AP 0,363813, frente a 0,745896 y 0,365319 publicados en el entorno anterior. Las comparaciones de esta sección usan exclusivamente la nueva referencia completa. [Dependencias](requirements-ablation.txt)
+
+### Cómo se decide el orden de retirada
+
+Se calcula la importancia del modelo completo únicamente en validación: seis permutaciones de bloques de siete días por variable, ordenando por caída media de AUC-ROC ascendente y nombre de variable en caso de empate. Los bloques se intercambian entre artículos y fechas, conservando su orden interno y longitud; el resultado mide dependencia marginal del predictor, incluidas las diferencias entre artículos. No es una prueba causal ni de significación estadística. La desviación entre permutaciones tampoco es un intervalo de confianza de la mejora del modelo.
+
+El orden queda fijo y se retiran 0, 4, 8, 12, 16, 20, 24 y 28 de las 32 columnas originales. No se vuelve a elegir el orden a partir de cada resultado. En cada variante se selecciona el umbral por F1 de validación. Se elige por AUC-ROC de validación, manteniendo el criterio del último experimento. El test histórico no se puntúa ni se utiliza para elegir variables en esta ejecución. La selección sigue siendo exploratoria porque el mismo periodo de validación sirve para ordenar, comparar y seleccionar, y porque el test histórico ya había sido observado anteriormente.
+
+| Variante | Variables | AUC-ROC | AP | Precisión | Recall | F1 | Falsas alertas | Episodios cubiertos / 135 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Completo | 32 | 0,746225 | 0,363813 | 0,3558 | 0,4526 | 0,3984 | 744 | 98 |
+| Retirar 4 | 28 | 0,745924 | 0,363475 | 0,3600 | 0,4460 | 0,3984 | 720 | 98 |
+| Retirar 8 | 24 | **0,746905** | 0,364301 | 0,3712 | 0,4427 | 0,4038 | 681 | 97 |
+| Retirar 12 | 20 | 0,746028 | 0,363005 | 0,3610 | 0,4449 | 0,3986 | 715 | 97 |
+| Retirar 16 | 16 | 0,744054 | 0,364120 | 0,3682 | 0,4339 | 0,3984 | 676 | 93 |
+| Retirar 20 | 12 | 0,744468 | 0,366175 | 0,3690 | 0,4328 | 0,3984 | 672 | 94 |
+| Retirar 24 | 8 | 0,743803 | **0,368258** | 0,3699 | 0,4526 | **0,4071** | 700 | 96 |
+| Retirar 28 | 4 | 0,732288 | 0,343385 | 0,3510 | 0,4383 | 0,3898 | 736 | 98 |
+
+El candidato seleccionado por AUC es el de **24 variables**: retira `trend_30`, `lag_1`, `lag_5`, `lag_4`, `lag_7`, `lag_6`, `lag_3` y `high_days_7d`. La mejora de AUC es de solo 0,000680; no se presenta como significativa. `lag_2` se conserva en esa variante porque varias columnas tienen importancia cero y el desempate se hace por nombre, no porque esté demostrado que sea esencial.
+
+El candidato de **8 variables** es especialmente interesante por sencillez: conserva `peak_intensity_7`, `views_to_peak_threshold`, `weekday_traffic_ratio`, `recent_baseline_ratio`, `peak_start_rate_365d`, `prior_year_target_max_threshold_ratio`, `scheduled_event_next_7d` y `topic_type`. Reduce las columnas un 75 %, pierde 0,002422 de AUC y mejora 0,004445 de AP respecto del completo. Tiene mayor AP y F1 que las otras variantes, pero no sustituye automáticamente al seleccionado por AUC. En ciencia y tecnología su AP sube de 0,1510 a 0,1710; en deporte pasa de 0,4442 a 0,4465. Estos resultados requieren confirmación con un periodo reservado antes de decidir qué modelo usar definitivamente.
+
+La reducción a cuatro variables perjudica más claramente AUC y AP. No hay evidencia de que conservar más variables mejore siempre el modelo, ni de que quitarlas mejore todas las métricas. Retirar columnas de entrada tampoco elimina necesariamente su dependencia de las visitas originales: muchos predictores restantes siguen calculándose con el historial de tráfico.
+
+### Entregables y verificación
+
+- [Informe de ablación](reports/ablacio_variables.html): comparación, cobertura, tiempos orientativos, ránquing y listas completas de variables retiradas/conservadas, con resultados por dominio.
+- [summary.csv](reports/peak_ablation/summary.csv): ocho variantes por tres ámbitos (24 filas); las métricas por episodio de este informe corresponden al conjunto de validación completo.
+- [importance.csv](reports/peak_ablation/importance.csv): las 32 importancias calculadas en validación.
+- [validation_predictions.csv](reports/peak_ablation/validation_predictions.csv): 7.000 filas con puntuaciones y alertas de cada variante.
+- `models/peak_ablation/`: los ocho modelos, copia del seleccionado en `selected.joblib` y [manifiesto](models/peak_ablation/selection.json) con columnas, hiperparámetros, umbrales, versiones y hashes de las entradas.
+
+Pasaron las 28 pruebas acumuladas. Las nuevas comprueban que las columnas retiradas desaparecen de los transformadores y que las permutaciones mantienen filas y orden interno de los bloques. Recargué los ocho modelos y verifiqué sus columnas, las probabilidades guardadas, alertas, umbrales, AUC, AP y los 135 episodios evaluables en validación. El HTML contiene todas las variantes y cinco tablas; no se ha realizado inspección visual en navegador. Los tiempos de entrenamiento corresponden a una sola ejecución y no son un benchmark estable.
+
+```bash
+python scripts/ablate_peak_risk.py
+python -m unittest discover -s tests -q
+```
+
+Se ejecutó con `C:\Users\joans\anaconda3\python.exe`. Los archivos del experimento están creados en la rama experimental, pendientes de commit y push.
+
 ## Punto de continuación
 
 El piloto de 40 artículos queda completado hasta el **paso 9**. El **paso 10** está pendiente: ampliar a 150 artículos y cinco dominios con el muestreo previsto en el plan. Cualquier cambio metodológico posterior deberá distinguirse de esta evaluación ya completada y validarse con datos reservados para ese nuevo experimento.
