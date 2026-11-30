@@ -4,6 +4,7 @@ import unittest
 from datetime import date, timedelta
 from math import exp
 
+from scripts.build_peak_context_dataset import add_context, announced_event_days
 from scripts.build_peak_prediction_dataset import dataset_rows, historical_features
 
 
@@ -58,6 +59,32 @@ class PredictionDatasetTest(unittest.TestCase):
             list(dataset_rows([label, label], {"a": self.daily}, articles))
         with self.assertRaises(ValueError):
             list(dataset_rows([label], {"a": self.daily}, {}))
+
+    def test_scheduled_event_requires_advance_announcement_and_next_seven_days(self):
+        events = announced_event_days([
+            dict(page_id="a", status="verificado", scheduled_date="2025-02-11",
+                 announcement_date="2025-02-01"),
+            dict(page_id="b", status="verificado", scheduled_date="2025-02-11",
+                 announcement_date="2025-02-10"),
+            dict(page_id="c", status="candidato", scheduled_date="2025-02-11",
+                 announcement_date=""),
+        ], {"a", "b", "c"})
+        cases = [("a", "2025-02-03"), ("a", "2025-02-04"), ("a", "2025-02-11"),
+                 ("b", "2025-02-09"), ("b", "2025-02-10"), ("c", "2025-02-10")]
+        rows = [dict(page_id=page, date=day) for page, day in cases]
+        self.assertEqual([row["scheduled_event_next_7d"] for row in add_context(rows, [], events)],
+                         [None, 1, None, None, 1, None])
+
+    def test_previous_year_uses_same_weekday_and_preserves_missing_values(self):
+        labels = [
+            dict(page_id="a", date="2023-03-02", peak_next_7d="1"),
+            dict(page_id="b", date="2023-03-02", peak_next_7d="0"),
+            dict(page_id="c", date="2023-03-02", peak_next_7d=""),
+            dict(page_id="a", date="2023-03-01", peak_next_7d="0"),
+        ]
+        rows = [dict(page_id=page, date="2024-02-29") for page in ("a", "b", "c", "d")]
+        self.assertEqual([row["peak_same_week_previous_year"] for row in add_context(rows, labels, {})],
+                         ["1", "0", "", ""])
 
 
 if __name__ == "__main__":

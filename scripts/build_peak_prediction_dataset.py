@@ -66,14 +66,19 @@ def dataset_rows(labels, series, articles):
         yield {**label, **metadata, **historical_features(series[page_id], day)}
 
 
-def main():
-    series = read_pageviews(ROOT / "data/raw/pageviews.csv")
-    with (ROOT / "data/raw/articles.csv").open(encoding="utf-8", newline="") as file:
-        articles = {}
+def read_articles(path):
+    articles = {}
+    with path.open(encoding="utf-8", newline="") as file:
         for row in csv.DictReader(file):
             if row["page_id"] in articles:
                 raise ValueError(f"Duplicate article {row['page_id']}")
             articles[row["page_id"]] = row
+    return articles
+
+
+def main():
+    series = read_pageviews(ROOT / "data/raw/pageviews.csv")
+    articles = read_articles(ROOT / "data/raw/articles.csv")
     output = ROOT / "data/processed/peak_prediction_dataset.csv"
     temporary = None
     try:

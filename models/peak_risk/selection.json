@@ -1,0 +1,90 @@
+{
+  "selection_metric": "roc_auc",
+  "threshold_metric": "validation_f1",
+  "train_rows": 29000,
+  "validation_rows": 7000,
+  "sklearn_version": "1.9.1",
+  "inputs": {
+    "peak_prediction_dataset_2022_2025.csv": "41a34c703915d44f37be883d9e815a51e50a177a78b19c033b80c286704155dd",
+    "peak_train_context.csv": "066e5e488c944766f6967b9f54c59fa3f1c6d0223db50c1de96d73c3362f43ba",
+    "peak_validation_context.csv": "15ffbcb9d115afbffaa58552734ca1b73484b98918a051931cec050532c0fc04"
+  },
+  "baseline": {
+    "name": "context_standard",
+    "feature_groups": [],
+    "predictors_added": [],
+    "params": {
+      "max_iter": 150,
+      "learning_rate": 0.08,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 20,
+      "l2_regularization": 1.0,
+      "early_stopping": false
+    },
+    "validation": {
+      "domain": "all",
+      "rows": 7000,
+      "positive_rows": 908,
+      "prevalence": 0.12971428571428573,
+      "average_precision": 0.3299620675105814,
+      "threshold": 0.18670588185673093,
+      "precision": 0.2926988265971317,
+      "recall": 0.4944933920704846,
+      "f1": 0.3677313677313677,
+      "alerts": 1534,
+      "tn": 5007,
+      "fp": 1085,
+      "fn": 459,
+      "tp": 449,
+      "roc_auc": 0.7219691781812503
+    }
+  },
+  "selected": {
+    "name": "traffic_and_recurrence_smaller_trees",
+    "feature_groups": [
+      "traffic",
+      "recurrence"
+    ],
+    "predictors_added": [
+      "views_to_peak_threshold",
+      "threshold_ratio_change_2d",
+      "max_threshold_ratio_7d",
+      "high_days_7d",
+      "weekday_traffic_ratio",
+      "recent_baseline_ratio",
+      "days_since_peak",
+      "peak_start_rate_30d",
+      "peak_start_rate_90d",
+      "peak_start_rate_365d",
+      "prior_year_target_peak_count",
+      "prior_year_nearby_peak_count",
+      "prior_year_target_max_threshold_ratio",
+      "prior_year_nearby_max_threshold_ratio"
+    ],
+    "params": {
+      "max_iter": 320,
+      "learning_rate": 0.05,
+      "max_leaf_nodes": 4,
+      "min_samples_leaf": 60,
+      "l2_regularization": 5.0,
+      "early_stopping": false
+    },
+    "validation": {
+      "domain": "all",
+      "rows": 7000,
+      "positive_rows": 908,
+      "prevalence": 0.12971428571428573,
+      "average_precision": 0.3653186652628845,
+      "threshold": 0.21947131403982925,
+      "precision": 0.36116152450090744,
+      "recall": 0.43832599118942733,
+      "f1": 0.39601990049751246,
+      "alerts": 1102,
+      "tn": 5388,
+      "fp": 704,
+      "fn": 510,
+      "tp": 398,
+      "roc_auc": 0.7458960766051238
+    }
+  }
+}

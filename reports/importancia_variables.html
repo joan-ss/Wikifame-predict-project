@@ -1,0 +1,139 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Importancia de las variables · Wikifame</title><style>
+:root {
+  color-scheme: light;
+  --background: #f0f4f8; --paper: #fff; --ink: #17283e;
+  --muted: #4c6179; --line: #dbe4ed; --blue: #2057ad;
+  --red: #af3155; --amber: #8a5400; --soft: #eaf1fa;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
+main { max-width: 1200px; margin: auto; padding: 32px 24px 60px; }
+header { background: #172e4b; color: white; }
+header > div { max-width: 1200px; padding: 40px 24px 34px; margin: auto; }
+header p { color: #c9dbef; max-width: 760px; margin-bottom: 0; }
+h1 { font-size: clamp(30px, 5vw, 50px); margin: 0; letter-spacing: -.04em; line-height: 1.1; }
+h2 { margin: 0 0 10px; font-size: 23px; letter-spacing: -.02em; }
+p { margin: 8px 0 16px; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 15px; padding: 20px; margin-bottom: 18px; }
+.controls, .legend { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: end; }
+.controls { margin-bottom: 18px; }
+label { display: grid; gap: 5px; font-size: 14px; font-weight: 650; }
+select, input, button { font: inherit; color: inherit; border: 1px solid #a8b9cd; border-radius: 7px; min-height: 42px; padding: 7px 10px; background: white; }
+select, button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.legend { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+.legend i { display: inline-block; margin-right: 5px; width: 16px; height: 9px; vertical-align: middle; border-radius: 2px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 4px 0 16px; }
+.stats div { background: var(--soft); padding: 8px 15px; border-radius: 8px; min-width: 130px; }
+.stats strong { display: block; font-size: 24px; line-height: 1.2; }
+.muted, .stats small { color: var(--muted); }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid var(--line); padding: 9px 12px; text-align: right; white-space: nowrap; }
+th { background: var(--soft); color: #334962; font-size: 14px; }
+th:first-child, td:first-child { text-align: left; }
+button.link { min-height: 0; padding: 2px 6px; border: 0; background: var(--soft); color: #174788; text-decoration: underline; }
+code { font-size: 13px; color: #374e69; }
+@media(max-width: 650px) {
+  main { padding: 20px 12px 45px; }
+  .card { padding: 14px; }
+  th, td { padding: 7px 8px; }
+}
+</style><header><div><h1>Importancia de las variables</h1><p>HistGradientBoosting global seleccionado por AUC-ROC · test histórico de julio a diciembre de 2025.</p></div></header>
+<main>
+  <section class="card" aria-labelledby="metricTitle">
+    <h2 id="metricTitle">Cuánto pierde el modelo al desordenar una entrada</h2>
+    <div class="stats" id="benchmark"></div>
+    <div class="controls">
+      <label>Métrica<select id="metric"><option value="auc">AUC-ROC</option><option value="ap">Average Precision (AP)</option></select></label>
+      <label>Vista<select id="level"><option value="variables">Variables individuales</option><option value="groups">Grupos de variables</option></select></label>
+      <label>Buscar<input type="search" id="query" placeholder="Ej. último pico" autocomplete="off"></label>
+    </div>
+    <p class="muted" id="orderSummary"></p>
+    <div class="scroll">
+      <table style="min-width:670px">
+        <thead><tr><th scope="col">Entrada del modelo</th><th scope="col" style="width:35%;text-align:center">Caída de la métrica</th><th scope="col">Media</th><th scope="col">Desv. típica</th></tr></thead>
+        <tbody id="importance"></tbody>
+      </table>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Cómo interpretarlo</h2>
+    <p>La importancia es la métrica original menos la métrica al desordenar una entrada. Por ejemplo, una caída de 0,03 en AUC-ROC indica que el ranking pierde tres centésimas en esta prueba. La desviación típica refleja cuánto varía la caída entre permutaciones.</p>
+    <p>Formamos bloques de hasta siete días consecutivos para cada artículo. Cada repetición intercambia bloques de la misma longitud entre fechas y artículos, conservando el orden dentro de cada bloque. En la vista por grupos, sus variables se mueven juntas. El modelo se mantiene fijo y se compara sobre las mismas filas históricas.</p>
+    <p class="muted">Los predictores correlacionados pueden sustituirse entre sí. Una caída pequeña o negativa puede depender de esa redundancia y del periodo. Los valores miden sensibilidad del modelo a esta perturbación. El efecto de añadir variables al entrenamiento se recoge en el historial de experimentos.</p>
+  </section>
+</main>
+<script type="application/json" id="data">{"variables":[{"label":"lag_1","group":"Historial original","fields":["lag_1"],"metrics":{"auc":{"mean":0.0002150351959275487,"sd":0.00037217121192342984},"ap":{"mean":-7.64394641575794e-05,"sd":0.0009373154465531167}}},{"label":"lag_2","group":"Historial original","fields":["lag_2"],"metrics":{"auc":{"mean":0.0,"sd":0.0},"ap":{"mean":0.0,"sd":0.0}}},{"label":"lag_3","group":"Historial original","fields":["lag_3"],"metrics":{"auc":{"mean":3.2553549961256147e-05,"sd":0.00015510987605286839},"ap":{"mean":-0.00038792318520834425,"sd":0.0003602309076849419}}},{"label":"lag_4","group":"Historial original","fields":["lag_4"],"metrics":{"auc":{"mean":5.0904199746348855e-05,"sd":8.028090202186459e-05},"ap":{"mean":-0.0002667809585499281,"sd":0.00021133502582836527}}},{"label":"lag_5","group":"Historial original","fields":["lag_5"],"metrics":{"auc":{"mean":-0.00048090691270328276,"sd":0.00019911181038264822},"ap":{"mean":-0.00021380819881888224,"sd":0.001114441600012978}}},{"label":"lag_6","group":"Historial original","fields":["lag_6"],"metrics":{"auc":{"mean":-4.9695647995617875e-06,"sd":2.2916838040212746e-06},"ap":{"mean":-5.402895011719089e-07,"sd":2.9533853351952175e-07}}},{"label":"lag_7","group":"Historial original","fields":["lag_7"],"metrics":{"auc":{"mean":-6.312507505108478e-05,"sd":0.000304595664433492},"ap":{"mean":-9.125438444704815e-05,"sd":0.0004751893864750728}}},{"label":"mean_3","group":"Historial original","fields":["mean_3"],"metrics":{"auc":{"mean":-0.000815260005889995,"sd":0.0004705155810217495},"ap":{"mean":-0.0012174550645117743,"sd":0.0010286174385454264}}},{"label":"mean_7","group":"Historial original","fields":["mean_7"],"metrics":{"auc":{"mean":-0.0004418465201154076,"sd":0.002890290580058905},"ap":{"mean":4.0315132332313655e-05,"sd":0.005127096045641732}}},{"label":"mean_30","group":"Historial original","fields":["mean_30"],"metrics":{"auc":{"mean":-0.0016419964192061598,"sd":0.0013808162025864003},"ap":{"mean":0.004943926281818073,"sd":0.0035366343287936957}}},{"label":"trend_30","group":"Historial original","fields":["trend_30"],"metrics":{"auc":{"mean":-0.0006578195522015884,"sd":0.0006629214129862963},"ap":{"mean":-0.00017811742915803673,"sd":0.0019385005663415857}}},{"label":"volatility_iqr_30","group":"Historial original","fields":["volatility_iqr_30"],"metrics":{"auc":{"mean":0.0029250916420622162,"sd":0.0018273243146343797},"ap":{"mean":-0.00045746485589712724,"sd":0.003128085386848565}}},{"label":"peak_intensity_7","group":"Historial original","fields":["peak_intensity_7"],"metrics":{"auc":{"mean":0.010121872292239842,"sd":0.0037090952968917637},"ap":{"mean":0.02263436743631304,"sd":0.003995256401321317}}},{"label":"domain","group":"Metadatos","fields":["domain"],"metrics":{"auc":{"mean":0.009950847716871747,"sd":0.0025548262859980014},"ap":{"mean":0.008390910845200227,"sd":0.005543008749004606}}},{"label":"topic","group":"Metadatos","fields":["topic"],"metrics":{"auc":{"mean":0.00020847034281680222,"sd":0.0002854339313558714},"ap":{"mean":0.0010275036880757094,"sd":0.0007968196349038793}}},{"label":"topic_type","group":"Metadatos","fields":["topic_type"],"metrics":{"auc":{"mean":0.006903566658590321,"sd":0.0014355611188271347},"ap":{"mean":0.0050917414691097505,"sd":0.0038852755228774116}}},{"label":"scheduled_event_next_7d","group":"Contexto","fields":["scheduled_event_next_7d"],"metrics":{"auc":{"mean":0.0013604425349112216,"sd":0.00041547014103147554},"ap":{"mean":-0.004784442113631398,"sd":0.004423601779321696}}},{"label":"peak_same_week_previous_year","group":"Contexto","fields":["peak_same_week_previous_year"],"metrics":{"auc":{"mean":0.0,"sd":0.0},"ap":{"mean":0.0,"sd":0.0}}},{"label":"views_to_peak_threshold","group":"Estado del tráfico","fields":["views_to_peak_threshold"],"metrics":{"auc":{"mean":0.02234354040691259,"sd":0.006246350535441713},"ap":{"mean":0.03794475284768914,"sd":0.007992424505337036}}},{"label":"threshold_ratio_change_2d","group":"Estado del tráfico","fields":["threshold_ratio_change_2d"],"metrics":{"auc":{"mean":0.0006063835896849224,"sd":0.0002083317051565132},"ap":{"mean":0.0059958834318042,"sd":0.0006952051531059555}}},{"label":"max_threshold_ratio_7d","group":"Estado del tráfico","fields":["max_threshold_ratio_7d"],"metrics":{"auc":{"mean":0.002144009479686582,"sd":0.0009483826214879829},"ap":{"mean":0.0069241046818667214,"sd":0.0027109213435821144}}},{"label":"high_days_7d","group":"Estado del tráfico","fields":["high_days_7d"],"metrics":{"auc":{"mean":0.0,"sd":0.0},"ap":{"mean":0.0,"sd":0.0}}},{"label":"weekday_traffic_ratio","group":"Estado del tráfico","fields":["weekday_traffic_ratio"],"metrics":{"auc":{"mean":0.011465250076428846,"sd":0.0018666558230628985},"ap":{"mean":0.03083254694140486,"sd":0.007672521210323721}}},{"label":"recent_baseline_ratio","group":"Estado del tráfico","fields":["recent_baseline_ratio"],"metrics":{"auc":{"mean":0.002880858647980633,"sd":0.002647172073646928},"ap":{"mean":0.006962103812224956,"sd":0.004068678702787367}}},{"label":"days_since_peak","group":"Recurrencia","fields":["days_since_peak"],"metrics":{"auc":{"mean":0.0035619210674547874,"sd":0.0035938413499509545},"ap":{"mean":0.020597058815194174,"sd":0.008539383229083718}}},{"label":"peak_start_rate_30d","group":"Recurrencia","fields":["peak_start_rate_30d"],"metrics":{"auc":{"mean":-9.808606009999998e-05,"sd":0.00010069396479682275},"ap":{"mean":-0.0002660196745744081,"sd":0.0003893516224237806}}},{"label":"peak_start_rate_90d","group":"Recurrencia","fields":["peak_start_rate_90d"],"metrics":{"auc":{"mean":-0.0002262602245895029,"sd":0.000502598672292139},"ap":{"mean":7.181704582359671e-07,"sd":0.0011084158057050916}}},{"label":"peak_start_rate_365d","group":"Recurrencia","fields":["peak_start_rate_365d"],"metrics":{"auc":{"mean":0.04169018186093383,"sd":0.0063506402967614985},"ap":{"mean":0.06942683970446228,"sd":0.011431349310689941}}},{"label":"prior_year_target_peak_count","group":"Recurrencia","fields":["prior_year_target_peak_count"],"metrics":{"auc":{"mean":0.0,"sd":0.0},"ap":{"mean":0.0,"sd":0.0}}},{"label":"prior_year_nearby_peak_count","group":"Recurrencia","fields":["prior_year_nearby_peak_count"],"metrics":{"auc":{"mean":4.157418023398307e-07,"sd":0.000333448064207213},"ap":{"mean":-0.0014674029118805555,"sd":0.0013820151392768315}}},{"label":"prior_year_target_max_threshold_ratio","group":"Recurrencia","fields":["prior_year_target_max_threshold_ratio"],"metrics":{"auc":{"mean":0.03971535028954,"sd":0.003680781816789978},"ap":{"mean":0.10547248252016055,"sd":0.007690053909836732}}},{"label":"prior_year_nearby_max_threshold_ratio","group":"Recurrencia","fields":["prior_year_nearby_max_threshold_ratio"],"metrics":{"auc":{"mean":0.004479521235607853,"sd":0.0027804215470701196},"ap":{"mean":0.012620803599206809,"sd":0.009151086749565452}}}],"groups":[{"label":"Historial original","group":"Historial original","fields":["lag_1","lag_2","lag_3","lag_4","lag_5","lag_6","lag_7","mean_3","mean_7","mean_30","trend_30","volatility_iqr_30","peak_intensity_7"],"metrics":{"auc":{"mean":0.012026211457109314,"sd":0.0076751436553969075},"ap":{"mean":0.02704740261131048,"sd":0.009835620405575713}}},{"label":"Metadatos","group":"Metadatos","fields":["domain","topic","topic_type"],"metrics":{"auc":{"mean":0.018118714201488605,"sd":0.0029713428613364567},"ap":{"mean":0.01813173182121571,"sd":0.007464487805148174}}},{"label":"Contexto","group":"Contexto","fields":["scheduled_event_next_7d","peak_same_week_previous_year"],"metrics":{"auc":{"mean":0.0013604425349112216,"sd":0.00041547014103147554},"ap":{"mean":-0.004784442113631398,"sd":0.004423601779321696}}},{"label":"Estado del tráfico","group":"Estado del tráfico","fields":["views_to_peak_threshold","threshold_ratio_change_2d","max_threshold_ratio_7d","high_days_7d","weekday_traffic_ratio","recent_baseline_ratio"],"metrics":{"auc":{"mean":0.07091867722947344,"sd":0.007860469821506856},"ap":{"mean":0.10395003106117336,"sd":0.00952185345617234}}},{"label":"Recurrencia","group":"Recurrencia","fields":["days_since_peak","peak_start_rate_30d","peak_start_rate_90d","peak_start_rate_365d","prior_year_target_peak_count","prior_year_nearby_peak_count","prior_year_target_max_threshold_ratio","prior_year_nearby_max_threshold_ratio"],"metrics":{"auc":{"mean":0.15296527357067488,"sd":0.009833151215050196},"ap":{"mean":0.21309774832994627,"sd":0.010650319768066492}}}],"baseline":{"auc":0.8017288671190582,"ap":0.40451154436415565},"rows":7120,"repeats":10,"candidate":"traffic_and_recurrence_smaller_trees"}</script><script>
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("data").textContent);
+const fmt = new Intl.NumberFormat("es-ES");
+const dec = new Intl.NumberFormat("es-ES", {minimumFractionDigits:4, maximumFractionDigits:4});
+const signed = new Intl.NumberFormat("es-ES", {signDisplay:"exceptZero", minimumFractionDigits:4, maximumFractionDigits:4});
+const labels = {
+  mean_3:"Media de visitas de 3 días", mean_7:"Media de visitas de 7 días", mean_30:"Media de visitas de 30 días",
+  trend_30:"Tendencia de visitas en 30 días", volatility_iqr_30:"Variación de visitas en 30 días",
+  peak_intensity_7:"Intensidad máxima reciente", domain:"Dominio", topic:"Tema", topic_type:"Tipo de artículo",
+  scheduled_event_next_7d:"Evento anunciado en los próximos 7 días",
+  peak_same_week_previous_year:"Pico en la semana equivalente del año anterior",
+  views_to_peak_threshold:"Visitas de hoy respecto al umbral",
+  threshold_ratio_change_2d:"Cambio en cercanía al umbral en 2 días",
+  max_threshold_ratio_7d:"Máxima cercanía al umbral en 7 días", high_days_7d:"Días altos en los últimos 7 días",
+  weekday_traffic_ratio:"Visitas respecto al mismo día de la semana",
+  recent_baseline_ratio:"Mediana reciente respecto al tráfico habitual", days_since_peak:"Días desde el último pico",
+  peak_start_rate_30d:"Frecuencia de inicios de pico en 30 días", peak_start_rate_90d:"Frecuencia de inicios de pico en 90 días",
+  peak_start_rate_365d:"Frecuencia de inicios de pico en 365 días",
+  prior_year_target_peak_count:"Inicios en la semana equivalente del año anterior",
+  prior_year_nearby_peak_count:"Inicios cerca de la semana equivalente del año anterior",
+  prior_year_target_max_threshold_ratio:"Máxima intensidad en la semana equivalente del año anterior",
+  prior_year_nearby_max_threshold_ratio:"Máxima intensidad cerca de la semana equivalente del año anterior",
+};
+for (let i = 1; i <= 7; i++) labels["lag_" + i] = i === 1 ? "Visitas de hoy" : "Visitas de hace " + (i-1) + (i === 2 ? " día" : " días");
+
+function render() {
+  const metric = $("metric").value, level = $("level").value;
+  const query = $("query").value.trim().toLocaleLowerCase("es");
+  const rows = data[level].filter(row => (row.label + " " + (labels[row.label] || "") + " " + row.group)
+                              .toLocaleLowerCase("es").includes(query))
+                         .sort((a,b) => b.metrics[metric].mean - a.metrics[metric].mean);
+  const scale = Math.max(.001, ...data[level].map(row => Math.abs(row.metrics[metric].mean)));
+  $("orderSummary").textContent = "Ordenado por caída media de " + (metric === "auc" ? "AUC-ROC" : "AP") +
+                                  " · " + rows.length + " de " + data[level].length + " entradas";
+  const tbody = $("importance");
+  tbody.replaceChildren();
+  for (const row of rows) {
+    const {mean, sd} = row.metrics[metric];
+    const tr = tbody.insertRow();
+    const label = tr.insertCell();
+    const title = document.createElement("strong");
+    title.textContent = labels[row.label] || row.label;
+    const detail = document.createElement(level === "groups" ? "small" : "code");
+    detail.style.display = "block";
+    detail.textContent = level === "groups" ? row.fields.length + " variables" : row.label + " · " + row.group;
+    if (level === "groups") title.title = row.fields.map(field => labels[field] || field).join(", ");
+    label.append(title, detail);
+    const bar = tr.insertCell();
+    bar.innerHTML = `<div style="height:14px;position:relative;background:#f0f4f8;border-radius:3px">
+      <span style="position:absolute;left:50%;top:0;bottom:0;border-left:1px solid #9cb0c8"></span>
+      <span style="position:absolute;top:1px;bottom:1px;${mean >= 0 ? "left" : "right"}:50%;width:${46*Math.abs(mean)/scale}%;background:${mean >= 0 ? "#2057ad" : "#af3155"};border-radius:3px"></span></div>`;
+    bar.setAttribute("aria-hidden", "true");
+    tr.insertCell().textContent = signed.format(mean);
+    tr.insertCell().textContent = dec.format(sd);
+  }
+  if (!rows.length) {
+    const td = tbody.insertRow().insertCell();
+    td.colSpan = 4;
+    td.textContent = "No hay coincidencias para esta búsqueda.";
+  }
+}
+
+const stats = [
+  ["AUC-ROC original", dec.format(data.baseline.auc)], ["AP original", dec.format(data.baseline.ap)],
+  ["Ventanas evaluadas", fmt.format(data.rows)], ["Repeticiones", fmt.format(data.repeats)],
+];
+$("benchmark").innerHTML = stats.map(([label, value]) => "<div><strong>" + value + "</strong><small>" + label + "</small></div>").join("");
+$("metric").addEventListener("change", render);
+$("level").addEventListener("change", () => { $("query").value = ""; render(); });
+$("query").addEventListener("input", render);
+render();
+</script></html>

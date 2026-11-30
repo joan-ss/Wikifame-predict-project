@@ -6,7 +6,9 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import f1_score
 
+from scripts.build_peak_context_dataset import CONTEXT_FIELDS
 from scripts.build_peak_prediction_dataset import FEATURES
+from scripts.compare_peak_threshold_features import THRESHOLD_FEATURES, add_threshold_features
 from scripts.train_peak_models import (best_threshold, build_pipeline, fit_candidate,
                                       metrics, predictor_columns)
 
@@ -20,6 +22,26 @@ class PeakModelsTest(unittest.TestCase):
                        peak_next_7d=i % 2, page_id=str(i), qid="Q1", title="ignored")
             rows.append(row)
         return pd.DataFrame(rows)
+
+    def test_threshold_features_use_each_articles_own_dates_and_thresholds(self):
+        daily = pd.DataFrame([
+            ("a", "2025-01-03", 920, 1000),
+            ("b", "2025-01-03", 920, 2000),
+            ("a", "2025-01-02", 80, 100),
+            ("a", "2025-01-04", 9000, 1000),
+            ("a", "2025-01-01", 1100, 2000),
+            ("b", "2025-01-01", 0, 0),
+        ], columns=["page_id", "date", "views", "threshold"])
+        frame = pd.DataFrame({
+            "page_id": ["b", "a", "a"],
+            "date": ["2025-01-03", "2025-01-03", "2025-01-02"],
+        }, index=[7, 4, 2])
+        result = add_threshold_features(frame, daily)
+        pd.testing.assert_index_equal(result.index, frame.index)
+        np.testing.assert_allclose(result[THRESHOLD_FEATURES[0]], [0.46, 0.92, 0.80])
+        np.testing.assert_allclose(result[THRESHOLD_FEATURES[1]], [np.nan, 0.37, np.nan])
+        changed_future = daily.loc[daily["date"] != "2025-01-04"]
+        pd.testing.assert_frame_equal(result, add_threshold_features(frame, changed_future))
 
     def test_threshold_matches_exhaustive_f1_and_highest_tie(self):
         y = np.array([0, 1, 1, 0, 1, 0, 1])
@@ -49,6 +71,25 @@ class PeakModelsTest(unittest.TestCase):
         numeric, categorical = predictor_columns(False, "local")
         self.assertNotIn("domain", categorical)
         self.assertNotIn("target_week_of_year", numeric)
+
+    def test_context_features_keep_unknown_separate_from_a_known_zero(self):
+        train = self.frame()
+        event, prior_peak = CONTEXT_FIELDS
+        train[event] = np.nan
+        train[prior_peak] = [np.nan, 0, 1] * 8
+        validation = train.iloc[:3].copy()
+        validation.loc[1, event] = 1
+
+        model = build_pipeline("random_forest", {"n_estimators": 5}, False, "global",
+                               context_features=CONTEXT_FIELDS)
+        model.fit(train, train["peak_next_7d"])
+        context = model.named_steps["preprocessing"].named_transformers_["context"]
+        np.testing.assert_array_equal(context.transform(validation[CONTEXT_FIELDS]),
+                                      [[-1, -1], [1, 0], [-1, 1]])
+        self.assertEqual(model.predict_proba(validation).shape, (3, 2))
+        integer_inputs = validation.loc[[1]].astype({field: int for field in CONTEXT_FIELDS})
+        np.testing.assert_array_equal(context.transform(integer_inputs[CONTEXT_FIELDS]), [[1, 0]])
+        self.assertEqual(model.predict_proba(integer_inputs).shape, (1, 2))
 
     def test_local_models_route_each_domain_and_reject_unknown_domains(self):
         train = self.frame()

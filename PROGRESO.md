@@ -2,6 +2,12 @@
 
 Este registro se actualiza a medida que avanzan los pasos de implementación del [plan](PLAN.md).
 
+### Registro de cada cambio
+
+Cada cambio del predictor debe quedar anotado aquí al terminarlo. Registra qué se añadió o retiró, qué modelo sirvió de referencia, las fechas y filas evaluadas, el criterio de selección y los valores anteriores y nuevos de **AUC-ROC, AP, precisión, recall y F1**. Incluye la diferencia y enlaza las predicciones o el informe. Si cambia el periodo, las filas o el umbral, indica cuál cambió. Para aislar el efecto de una variable, compara con las mismas filas y configuración cuando sea posible.
+
+Un cambio de datos o de visualización también se registra, con su alcance y las métricas que quedan pendientes de medir. Cuando haya predicciones guardadas, recupera las métricas históricas que falten sin volver a seleccionar el modelo. Los resultados de enero–junio y julio–diciembre de 2025 se comparan dentro de cada periodo.
+
 ## Paso 1. Revisión de los datos del piloto
 
 **Completado.** Revisé los dos CSV originales con una comprobación puntual en Python.
@@ -138,12 +144,14 @@ El umbral maximiza F1 de validación usando la regla `probabilidad >= umbral`; e
 
 ### Resultados de validación
 
-| Algoritmo | Estrategia | Calendario | AP | Precisión | Recall | F1 | Umbral |
-|---|---|---|---:|---:|---:|---:|---:|
-| Random Forest | Global | No | 0,2782 | 0,2678 | 0,5011 | 0,3491 | 0,439011 |
-| Random Forest | Local | No | 0,2555 | 0,2658 | 0,5000 | 0,3471 | 0,399665 |
-| HistGradientBoosting | Global | No | 0,2459 | 0,2435 | 0,4956 | 0,3266 | 0,138418 |
-| HistGradientBoosting | Local | Sí | 0,2517 | 0,2453 | 0,4934 | 0,3277 | 0,120819 |
+| Algoritmo | Estrategia | Calendario | AUC-ROC | AP | Precisión | Recall | F1 | Umbral |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| Random Forest | Global | No | 0,6981 | 0,2782 | 0,2678 | 0,5011 | 0,3491 | 0,439011 |
+| Random Forest | Local | No | 0,6900 | 0,2555 | 0,2658 | 0,5000 | 0,3471 | 0,399665 |
+| HistGradientBoosting | Global | No | 0,6785 | 0,2459 | 0,2435 | 0,4956 | 0,3266 | 0,138418 |
+| HistGradientBoosting | Local | Sí | 0,6735 | 0,2517 | 0,2453 | 0,4934 | 0,3277 | 0,120819 |
+
+El AUC-ROC se recuperó a partir de las puntuaciones de validación guardadas. [Predicciones de validación](reports/peak_validation/predictions.csv)
 
 Random Forest sin calendario queda seleccionado para ambas estrategias, con hojas de tamaño mínimo 5. En esta validación, el modelo global tiene mayor AP conjunta. Dentro de HistGradientBoosting, la estrategia local mejora ligeramente la global. La proporción de ventanas positivas de validación es del 12,97 %.
 
@@ -180,12 +188,14 @@ El script comprueba los hashes de entrenamiento y validación contra el manifies
 
 **Completado.** El test contiene 821 ventanas positivas (11,53 %), 127 episodios y 117 episodios evaluables. Los diez restantes no tienen sus siete fechas previas de predicción dentro del conjunto y quedan fuera de las métricas por episodio.
 
-| Modelo | AP | Precisión | Recall por ventana | F1 | Episodios cubiertos | Cobertura | Alertas/semana |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Random Forest global | 0,2512 | 0,2475 | 0,4495 | 0,3192 | 79/117 | 67,52 % | 58,63 |
-| Random Forest local | 0,2241 | 0,2219 | 0,4275 | 0,2921 | 74/117 | 63,25 % | 62,21 |
-| HistGradientBoosting global | 0,2168 | 0,2137 | 0,4336 | 0,2863 | 85/117 | 72,65 % | 65,52 |
-| HistGradientBoosting local | 0,2022 | 0,2021 | 0,4251 | 0,2739 | 70/117 | 59,83 % | 67,92 |
+| Modelo | AUC-ROC | AP | Precisión | Recall por ventana | F1 | Episodios cubiertos | Cobertura | Alertas/semana |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Random Forest global | 0,7102 | 0,2512 | 0,2475 | 0,4495 | 0,3192 | 79/117 | 67,52 % | 58,63 |
+| Random Forest local | 0,6799 | 0,2241 | 0,2219 | 0,4275 | 0,2921 | 74/117 | 63,25 % | 62,21 |
+| HistGradientBoosting global | 0,6774 | 0,2168 | 0,2137 | 0,4336 | 0,2863 | 85/117 | 72,65 % | 65,52 |
+| HistGradientBoosting local | 0,6619 | 0,2022 | 0,2021 | 0,4251 | 0,2739 | 70/117 | 59,83 % | 67,92 |
+
+El AUC-ROC se recuperó a partir de las puntuaciones de test guardadas. [Predicciones de test](data/processed/test_predictions.csv)
 
 La mediana de antelación es de siete días para los cuatro modelos, calculada únicamente entre los episodios cubiertos y usando la primera alerta de `d-7` a `d-1`. No implica que todas las alertas sean útiles ni que el modelo localice el día exacto del inicio. El volumen semanal es el total de alertas dividido por los 178 días distintos de predicción / 7, sobre el conjunto de artículos del grupo; las alertas repetidas se cuentan por separado.
 
@@ -222,11 +232,18 @@ python -m unittest discover -s tests -v
 - Para ambos baselines fijé un único umbral conjunto maximizando F1 de validación, con la misma regla y desempate utilizados para los modelos. Los umbrales son 0,1722222222 y 1,0730696798, respectivamente. Se fijan antes de puntuar test y se aplican sin reajuste.
 - Se usan exactamente las mismas 7.000 filas de validación y 7.120 de test, con los mismos criterios de elegibilidad de episodios y volumen semanal.
 
-| Método, test | AP | Precisión | Recall | F1 | Episodios cubiertos | Alertas/semana |
-|---|---:|---:|---:|---:|---:|---:|
-| Frecuencia histórica | 0,2104 | 0,2067 | 0,4482 | 0,2830 | 53/117 (45,30 %) | 70,00 |
-| Subida reciente | 0,1895 | 0,1840 | 0,5420 | 0,2748 | 96/117 (82,05 %) | 95,09 |
-| Random Forest global | 0,2512 | 0,2475 | 0,4495 | 0,3192 | 79/117 (67,52 %) | 58,63 |
+| Método, test | AUC-ROC | AP | Precisión | Recall | F1 | Episodios cubiertos | Alertas/semana |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Frecuencia histórica | 0,6945 | 0,2104 | 0,2067 | 0,4482 | 0,2830 | 53/117 (45,30 %) | 70,00 |
+| Subida reciente | 0,6490 | 0,1895 | 0,1840 | 0,5420 | 0,2748 | 96/117 (82,05 %) | 95,09 |
+| Random Forest global | 0,7102 | 0,2512 | 0,2475 | 0,4495 | 0,3192 | 79/117 (67,52 %) | 58,63 |
+
+| Método, validación | AUC-ROC | AP | Precisión | Recall | F1 |
+|---|---:|---:|---:|---:|---:|
+| Frecuencia histórica | 0,6355 | 0,1976 | 0,2309 | 0,4449 | 0,3040 |
+| Subida reciente | 0,6660 | 0,2102 | 0,2106 | 0,6101 | 0,3131 |
+
+El AUC-ROC se recuperó de las puntuaciones guardadas de ambos periodos. [Validación](reports/peak_baselines/validation_predictions.csv) · [Test](reports/peak_baselines/test_predictions.csv)
 
 Random Forest global supera ambas reglas en AP, F1 y precisión, y emite menos alertas. Frente a frecuencia histórica, mejora AP aproximadamente un 19,3 % relativo y cubre más episodios con menos avisos. Sin embargo, la regla de subida reciente cubre más episodios y tiene mayor recall por ventana, a costa de 2.418 alertas y 1.973 falsos positivos, frente a 1.491 y 1.122 de Random Forest global. Esto apoya el valor del modelo para priorizar riesgo y reducir falsas alertas, pero no una superioridad en todos los criterios. No se ha realizado una comparación a igual volumen de alertas ni una prueba de significación.
 
@@ -240,6 +257,173 @@ Pasaron las 19 pruebas acumuladas. Las nuevas pruebas comprueban los límites ex
 python scripts/evaluate_peak_baselines.py
 python scripts/build_results_html.py
 python -m unittest discover -s tests -v
+```
+
+## Experimento de proximidad al umbral de visitas
+
+**Completado en validación.** Añadí dos predictores al experimento de Random Forest global. Para cada artículo y fecha de emisión `t`, reutilicé los umbrales diarios de `peak_days.csv`, calculados con las visitas de los 30 días anteriores a cada fecha.
+
+- `views_to_threshold` es el cociente entre las visitas de `t` y el umbral de visitas de `t`. Un valor de 0,92 indica que las visitas alcanzaron el 92 % del umbral.
+- `views_to_threshold_change_2d` resta al cociente de `t` el cociente de `t-2`, usando el umbral propio de cada fecha. Un valor de 0,20 indica que el cociente aumentó 20 puntos porcentuales.
+
+Si falta una observación requerida o su umbral es cero, el predictor queda ausente. Las dos variables estuvieron completas en las **14.400 filas de entrenamiento** y las **7.000 filas de validación**. La prueba comprueba los desfases exactos, el aislamiento entre artículos y que modificar visitas posteriores no cambia los predictores.
+
+Reentrené ambas variantes con la configuración global seleccionada en el paso 7, sin calendario y con semilla 42. Usé el mismo entorno para ambos ajustes (Python 3.14.8, scikit-learn 1.9.1, pandas 3.0.6 y NumPy 2.5.3). Para la precisión, el recall y el F1 de la tabla, elegí el umbral que maximiza F1 de validación en cada variante.
+
+| Variante | AUC-ROC | AP | Precisión | Recall | F1 | Recall máximo con precisión ≥ 28,085 % |
+|---|---:|---:|---:|---:|---:|---:|
+| Variables originales | 0,6962 | 0,2767 | 28,09 % | 46,37 % | 0,3498 | 46,37 % |
+| Con los dos predictores | 0,7067 | 0,2813 | 27,63 % | 50,99 % | 0,3584 | 48,57 % |
+
+El AUC-ROC subió **0,0105** y la AP **0,0046**. En ciencia y tecnología, la AP pasó de 0,1194 a 0,1278 y, en deporte, de 0,3360 a 0,3380. Con el mismo mínimo de precisión que alcanza la variante original al maximizar F1, las nuevas variables recuperan **2,20 puntos porcentuales más de recall**. La mejora es pequeña y corresponde a un análisis exploratorio sobre la validación ya utilizada para seleccionar el modelo original. La evaluación de test y los modelos guardados siguen siendo los del piloto original.
+
+El [script de comparación](scripts/compare_peak_threshold_features.py) reproduce el experimento y muestra las métricas desglosadas por dominio.
+
+```bash
+python scripts/compare_peak_threshold_features.py
+python -m unittest discover -s tests -v
+```
+
+## Entrenamiento con las etiquetas de 2023 y 2024
+
+**Completado.** La opción `--include-2023` amplía el entrenamiento para incluir los horizontes completos entre enero de 2023 y diciembre de 2024. Se incorporaron **13.120 filas**, de las cuales **1.694 son positivas**. Incluyen las 240 predicciones del 25 al 30 de diciembre de 2023 cuyos horizontes cruzan a 2024, ya que ambos años forman un solo bloque de entrenamiento. La primera fecha de emisión utilizable es el 6 de febrero de 2023, cuando ya hay 37 días de historial. El conjunto ampliado suma **27.520 filas**, con **3.434 positivas**. Verifiqué que contiene las 14.400 filas originales con los mismos valores, que las claves son únicas y que todos los horizontes terminan en 2024 o antes.
+
+Para aislar el efecto del historial, reentrené el Random Forest global original con el mismo entorno, semilla, hiperparámetros y variables en ambas variantes. Ambas usaron las **7.000 filas de validación de enero a junio de 2025**. Cada variante tiene su propio umbral que maximiza F1 en esa validación.
+
+| Periodo de entrenamiento | AUC-ROC | AP | Precisión | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Solo 2024 | 0,6962 | 0,2767 | 28,09 % | 46,37 % | 0,3498 |
+| 2023 y 2024 | 0,7038 | 0,2780 | 27,49 % | 52,31 % | 0,3604 |
+
+Con la configuración fija, añadir 2023 aumentó el AUC-ROC **0,0076** y la AP **0,0012**. El recall subió **5,95 puntos porcentuales** al umbral de máximo F1 y la precisión bajó **0,60 puntos porcentuales**. En ciencia y tecnología la AP subió de 0,1194 a 0,1312, mientras que en deporte bajó de 0,3360 a 0,3273.
+
+También repetí la rejilla completa de 16 configuraciones sobre el entrenamiento ampliado. El Random Forest global seleccionado por AP en validación usó un mínimo de 20 muestras por hoja. Los modelos de esta ampliación se evaluaron en validación.
+
+| Modelo seleccionado por AP | AUC-ROC | AP | Precisión | Recall | F1 |
+|---|---:|---:|---:|---:|---:|
+| Random Forest global | 0,7046 | 0,2814 | 0,2899 | 0,4626 | 0,3564 |
+| Random Forest local | 0,6950 | 0,2627 | 0,2733 | 0,5077 | 0,3553 |
+| HistGradientBoosting global | 0,7042 | 0,2670 | 0,2992 | 0,4703 | 0,3657 |
+| HistGradientBoosting local | 0,7009 | 0,2717 | 0,3010 | 0,3998 | 0,3434 |
+
+El AUC-ROC de las cuatro configuraciones seleccionadas se recuperó de las puntuaciones guardadas. [Predicciones](reports/peak_validation_2023_2024/predictions.csv)
+
+El [dataset ampliado](data/processed/peak_train_2023_2024.csv), el [manifiesto de los cuatro modelos](models/peak_2023_2024/selection.json) y los [resultados de validación](reports/peak_validation_2023_2024/selected.csv) se guardaron con nombres propios. El experimento se ejecutó con Python 3.14.8 y scikit-learn 1.9.1. Pasaron las 21 pruebas, incluida la nueva comprobación de los límites temporales.
+
+```bash
+python scripts/train_peak_models.py --include-2023
+```
+
+## Visitas de 2022 y variables de contexto
+
+El [historial de 2022](data/raw/pageviews_2022.csv) contiene **14.600 observaciones diarias**, 365 para cada uno de los 40 artículos. La descarga usa la [API de Wikimedia](https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html) con los mismos parámetros del piloto (`en.wikipedia.org`, `all-access`, agente `user` y granularidad diaria). El [dataset con contexto](data/processed/peak_prediction_dataset_2022_2025.csv) combina las visitas de 2022–2025, con **58.440 filas** y 27 columnas. Al recalcular el historial y las etiquetas sobre la serie continua, se completan 1.161 etiquetas de principios de 2023. La evaluación publicada corresponde al dataset original.
+
+- `scheduled_event_next_7d` vale `1` cuando hay un evento previsto entre mañana y siete días después y su anuncio constaba al cierre de la fecha de emisión. Los 43 eventos verificados del catálogo activan **268 filas**. El resto queda vacío porque la cobertura del calendario es parcial. [Catálogo de eventos](reports/peak_scheduled_events.csv)
+- `peak_same_week_previous_year` toma la etiqueta de siete días del mismo artículo **52 semanas antes**, lo que mantiene los días de la semana. Vale `1` si hubo al menos un inicio de pico, `0` si se conocen los siete días y no hubo ninguno, y queda vacío si falta parte del historial. Hay **42.719 filas** con valor conocido. La variable queda vacía durante 2022 por falta de historial anterior suficiente.
+
+Comprobé la cobertura diaria de 2022, las claves únicas y las dos variables en todas las filas. Las etiquetas ya conocidas coinciden con las del piloto. Los predictores comunes coinciden con diferencias de redondeo de hasta 3,6 × 10⁻¹⁵. Pasaron las 23 pruebas automatizadas.
+
+```bash
+python scripts/download_pageviews_2022.py
+python scripts/build_peak_context_dataset.py
+```
+
+## Entrenamiento del piloto con variables de contexto
+
+**Completado en validación.** Repetí la rejilla de 16 configuraciones de Random Forest e HistGradientBoosting, globales y locales, con las dos variables nuevas. El entrenamiento usa horizontes de 2023–2024 y suma **29.000 filas**, de las cuales **3.575 son positivas**. El historial de 2022 permitió recuperar **1.480 filas** con respecto al entrenamiento anterior. Verifiqué que las claves y las etiquetas de las **7.000 filas de validación** de enero a junio de 2025 coinciden con las del piloto. La variable de eventos vale `1` en 188 filas de entrenamiento y 71 de validación. El preprocesamiento representa los valores desconocidos de ambas variables con `-1` y conserva el `0` como un valor conocido.
+
+| Modelo seleccionado por AP | AP | AUC-ROC | Precisión | Recall | F1 |
+|---|---:|---:|---:|---:|---:|
+| Random Forest global | 0,3204 | 0,7163 | 27,75 % | 54,19 % | 0,3670 |
+| Random Forest local | 0,2958 | 0,7021 | 28,08 % | 46,48 % | 0,3501 |
+| HistGradientBoosting global | **0,3300** | **0,7220** | 29,27 % | 49,45 % | 0,3677 |
+| HistGradientBoosting local | 0,3191 | 0,7133 | 29,02 % | 50,88 % | 0,3696 |
+
+Para medir el aporte de las nuevas variables, repetí el mismo Random Forest global sin calendario, con 160 árboles y un mínimo de 20 muestras por hoja, usando las mismas filas de entrenamiento y validación en las cuatro variantes. Los umbrales de aviso maximizan el F1 en validación.
+
+| Variables añadidas | AP | AUC-ROC | Precisión | Recall | F1 |
+|---|---:|---:|---:|---:|---:|
+| Ninguna | 0,2868 | 0,7078 | 0,2722 | 0,5264 | 0,3589 |
+| Eventos anunciados | 0,2951 | 0,7093 | 0,2757 | 0,5143 | 0,3590 |
+| Pico en la semana equivalente del año anterior | 0,3158 | 0,7148 | 0,2812 | 0,5066 | 0,3616 |
+| Ambas | **0,3204** | **0,7163** | 0,2775 | 0,5419 | 0,3670 |
+
+El historial de la semana equivalente aportó la mayor mejora en AP. Al añadir ambas variables, la AP pasó de 0,3395 a 0,3905 en deporte y de 0,1311 a 0,1319 en ciencia y tecnología. Los resultados son exploratorios y corresponden a validación. El calendario se recopiló retrospectivamente y solo cubre los eventos documentados. Los resultados de test disponibles corresponden al piloto original. [Comparación de variables por dominio](reports/peak_validation_context/context_comparison.csv)
+
+Guardé los modelos, el [manifiesto](models/peak_context/selection.json) y los [resultados](reports/peak_validation_context/selected.csv) separados de los experimentos anteriores. Verifiqué los hashes y que los cuatro modelos guardados reproducen las predicciones de validación. Ejecuté el trabajo con Python 3.14.8 y scikit-learn 1.9.1. Pasaron las 24 pruebas.
+
+```bash
+python scripts/train_peak_models.py --with-context
+python scripts/compare_peak_context.py
+```
+
+## Mejora del AUC-ROC del piloto
+
+**Completado.** Entrené las 15 configuraciones con las mismas **29.000 filas** de 2023–2024 y las comparé en las mismas **7.000 filas** de enero a junio de 2025. La referencia es el HistGradientBoosting global con las dos variables de contexto del experimento anterior. Seleccioné la nueva configuración por AUC-ROC de validación. Fijé el umbral de cada modelo por F1 en ese mismo periodo.
+
+Probé tres grupos de predictores históricos:
+
+- **Estado del tráfico.** Dividí las visitas por el umbral de pico de ese día, que se calcula con los 30 días anteriores. Añadí el cambio del cociente desde hace dos días, su máximo en siete días, el número de días altos de esa semana, las visitas de hoy respecto a las cuatro últimas observaciones del mismo día de la semana y la mediana de la última semana frente a la referencia de 30 días.
+- **Recurrencia.** Medí cuántos días han pasado desde el último inicio de pico y la frecuencia de inicios de los últimos 30, 90 y 365 días. También usé el número de inicios y la máxima intensidad relativa de la semana equivalente 52 semanas atrás, tanto en los siete días equivalentes como ampliando siete días a cada lado. Las ventanas históricas solo usan observaciones disponibles al cierre de la fecha de emisión.
+- **Tráfico de otros artículos.** Probé el tráfico relativo de las otras páginas del mismo tema y dominio, excluyendo el artículo que se predice. Estos predictores quedaron fuera de la configuración seleccionada.
+
+Con la configuración regularizada de siete hojas como comparación común, el AUC-ROC de validación fue **0,7261** con las variables previas, **0,7376** al añadir el estado del tráfico, **0,7296** al añadir la recurrencia y **0,7445** al añadir ambos grupos. Al limitar los árboles a cuatro hojas y usar 320 iteraciones con una tasa de aprendizaje de 0,05, los dos grupos juntos alcanzaron el AUC-ROC seleccionado de **0,7459**. [Resultados de las 15 configuraciones](reports/peak_risk/validation.csv)
+
+Evalué las dos configuraciones ya fijadas sobre las **7.120 filas** de julio a diciembre de 2025 del test histórico del piloto. Ambas usaron las mismas claves y etiquetas, y cada una conservó su umbral de validación. Ese semestre ya se había usado en evaluaciones anteriores del proyecto. [Comparación en el segundo semestre](reports/peak_risk/late_2025.csv)
+
+| Métrica | Referencia en validación | Nuevo en validación | Referencia en julio–diciembre | Nuevo en julio–diciembre |
+|---|---:|---:|---:|---:|
+| AUC-ROC | 0,7220 | **0,7459** | 0,7536 | **0,8017** |
+| AP | 0,3300 | **0,3653** | 0,3286 | **0,4045** |
+| Precisión de las alertas | 29,27 % | **36,12 %** | 28,17 % | **38,04 %** |
+| Recall por ventana | 49,45 % | 43,83 % | 50,91 % | 45,31 % |
+| F1 | 0,3677 | **0,3960** | 0,3627 | **0,4136** |
+
+En julio–diciembre, el AUC-ROC aumentó de **0,7503 a 0,7922** en deporte y de **0,6177 a 0,7147** en ciencia y tecnología. El modelo elegido emitió **978 alertas**, 506 menos que la referencia, y acertó 372 ventanas positivas frente a 418. El valor de 0,8017 corresponde al conjunto de los 40 artículos en ese semestre. La incertidumbre debida a las ventanas solapadas y la generalización a periodos o artículos nuevos quedan pendientes de evaluación.
+
+El [manifiesto](models/peak_risk/selection.json) registra los predictores, los hiperparámetros y los hashes de los datos. Ejecuté el experimento con Python 3.14.8 y scikit-learn 1.9.1. Pasaron las 26 pruebas.
+
+```bash
+python scripts/train_peak_risk.py
+python scripts/train_peak_risk.py --evaluate-late-2025
+```
+
+## Resumen de los cambios medidos
+
+Cada fila compara la referencia con la variante en el periodo indicado. Los aumentos son diferencias absolutas calculadas antes del redondeo. La incorporación de 2022 se mide con el Random Forest global de 20 muestras por hoja y las variables originales. Las dos filas sobre las variables nuevas comparan modelos entrenados en el mismo periodo y sobre las mismas filas dentro de cada experimento. La selección final por AUC-ROC combina cambios de predictores y de hiperparámetros.
+
+| Cambio | Evaluación | AUC-ROC antes → después | Δ AUC-ROC | AP antes → después | Δ AP |
+|---|---|---:|---:|---:|---:|
+| Distancia al umbral de visitas | Validación | 0,6962 → 0,7067 | +0,0105 | 0,2767 → 0,2813 | +0,0046 |
+| Añadir etiquetas de 2023 | Validación | 0,6962 → 0,7038 | +0,0076 | 0,2767 → 0,2780 | +0,0012 |
+| Usar 2022 como historial para recuperar 1.480 filas | Validación | 0,7046 → 0,7078 | +0,0032 | 0,2814 → 0,2868 | +0,0054 |
+| Añadir eventos anunciados al Random Forest | Validación | 0,7078 → 0,7093 | +0,0015 | 0,2868 → 0,2951 | +0,0083 |
+| Añadir pico del año anterior al Random Forest | Validación | 0,7078 → 0,7148 | +0,0070 | 0,2868 → 0,3158 | +0,0289 |
+| Añadir ambas variables de contexto al Random Forest | Validación | 0,7078 → 0,7163 | +0,0085 | 0,2868 → 0,3204 | +0,0336 |
+| Añadir estado del tráfico y recurrencia, y seleccionar por AUC-ROC | Validación | 0,7220 → 0,7459 | +0,0239 | 0,3300 → 0,3653 | +0,0354 |
+| Evaluar el modelo anterior y el nuevo con configuración fijada | Test histórico | 0,7536 → 0,8017 | +0,0481 | 0,3286 → 0,4045 | +0,0759 |
+
+## Explorador de visitas e importancia de variables
+
+- [Visitas y picos](reports/visitas_y_picos.html) muestra las **58.440 observaciones diarias** de los 40 artículos entre 2022 y 2025. Incluye visitas, umbral diario, días altos e inicios de pico, con filtros por dominio y año, escala lineal o logarítmica y zoom desde la tabla de episodios. Se detectaron **1.084 inicios** al aplicar la regla del piloto a los cuatro años de forma continua.
+- [Importancia de las variables](reports/importancia_variables.html) mide la pérdida de AUC-ROC y AP al desordenar las **32 variables** o sus **cinco grupos** en el HistGradientBoosting seleccionado. Usa las mismas **7.120 ventanas** de julio a diciembre de 2025 y diez permutaciones de bloques de hasta siete días por entrada. El modelo fijo reproduce **0,8017 de AUC-ROC** y **0,4045 de AP**. La mayor caída individual en AUC-ROC corresponde a la frecuencia de picos en 365 días (**0,0417**), seguida de la intensidad máxima en la semana equivalente del año anterior (**0,0397**). La importancia por permutación mide la sensibilidad del modelo entrenado. Las mejoras por entrenamiento quedan recogidas en la tabla anterior.
+
+Este cambio añade visualización y diagnóstico. La referencia de predicción sigue siendo el modelo seleccionado en el experimento anterior, con **0,8017 de AUC-ROC**, **0,4045 de AP**, **38,04 % de precisión**, **45,31 % de recall** y **0,4136 de F1** en el test histórico.
+
+Verifiqué las 58.440 observaciones y los 42.640 umbrales comparables con el piloto. Comprobé los filtros, el zoom, la navegación por teclado y el cambio de métrica en Chromium. Pasaron las 26 pruebas automatizadas.
+
+```bash
+python scripts/build_results_html.py --analyses
+```
+
+### Avisos del modelo en las gráficas de visitas
+
+El [explorador de visitas y picos](reports/visitas_y_picos.html) añade marcas verdes en las fechas de emisión de los avisos del HistGradientBoosting seleccionado por AUC-ROC. El detalle de cada marca muestra la puntuación y resalta los siete días siguientes sobre la gráfica de visitas. Los puntos rojos indican los inicios de pico observados. Los días sin una predicción guardada se identifican en el detalle de fecha.
+
+Incorporé **14.120 predicciones**, con **1.102 avisos en validación** y **978 en el test histórico**, usando el umbral fijado en validación de **0,21947131403982925**. Verifiqué cada fecha, puntuación y aviso contra los CSV. El cambio es de visualización. Las métricas siguen en **0,7459 de AUC-ROC** y **0,3653 de AP** en validación, y **0,8017 de AUC-ROC**, **0,4045 de AP**, **38,04 % de precisión**, **45,31 % de recall** y **0,4136 de F1** en el test histórico. [Predicciones de validación](reports/peak_risk/validation_predictions.csv) · [Predicciones de test](reports/peak_risk/late_2025_predictions.csv)
+
+```bash
+python scripts/build_results_html.py --history
 ```
 
 ## Punto de continuación

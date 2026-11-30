@@ -20,8 +20,8 @@ PERIODS = {
 }
 
 
-def split_rows(rows):
-    splits = {name: [] for name in PERIODS}
+def split_rows(rows, *, periods=PERIODS):
+    splits = {name: [] for name in periods}
     excluded = []
     seen = set()
     for row in rows:
@@ -36,10 +36,10 @@ def split_rows(rows):
             raise ValueError(f"Invalid horizon: {key}")
         if row["peak_next_7d"] not in ("", "0", "1"):
             raise ValueError(f"Invalid label: {key}")
-        name = next((name for name, (lo, hi) in PERIODS.items()
+        name = next((name for name, (lo, hi) in periods.items()
                      if lo <= start and end <= hi), None)
         # Mutually exclusive audit reasons, in this documented order.
-        if end < PERIODS["train"][0]:
+        if end < periods["train"][0]:
             reason = "historical_only"
         elif name is None:
             reason = "horizon_outside_period"

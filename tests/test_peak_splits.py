@@ -4,7 +4,7 @@ import unittest
 from datetime import date, timedelta
 
 from scripts.build_peak_prediction_dataset import FIELDS
-from scripts.split_peak_dataset import split_rows, summarize
+from scripts.split_peak_dataset import PERIODS, split_rows, summarize
 
 
 def prediction(day):
@@ -45,6 +45,23 @@ class PeakSplitsTest(unittest.TestCase):
         invalid["target_end"] = "2024-05-09"
         with self.assertRaises(ValueError):
             split_rows([invalid])
+
+    def test_expanded_training_keeps_new_year_horizons_inside_the_training_period(self):
+        incomplete = prediction(date(2023, 2, 5))
+        incomplete["peak_intensity_7"] = ""
+        rows = [incomplete] + [prediction(date.fromisoformat(value)) for value in (
+            "2023-02-06", "2023-12-25", "2024-12-24", "2024-12-25",
+            "2024-12-31", "2025-06-30",
+        )]
+        periods = {**PERIODS, "train": (date(2023, 1, 1), PERIODS["train"][1])}
+        expanded, excluded = split_rows(rows, periods=periods)
+        original, _ = split_rows(rows)
+        self.assertEqual([row["date"] for row in expanded["train"]],
+                         ["2023-02-06", "2023-12-25", "2024-12-24"])
+        self.assertEqual([row["exclusion_reason"] for row in excluded],
+                         ["incomplete_data", "horizon_outside_period"])
+        self.assertEqual(original["validation"], expanded["validation"])
+        self.assertEqual(original["test"], expanded["test"])
 
     def test_episode_needs_all_seven_prior_predictions_of_same_article(self):
         rows = [prediction(date(2023, 12, 31) + timedelta(days=i)) for i in range(8)]

@@ -1,0 +1,222 @@
+{
+  "seed": 42,
+  "selection_metric": "average_precision",
+  "threshold_metric": "validation_f1",
+  "threshold_tie_break": "highest",
+  "candidate_tie_break": "first_in_grid",
+  "local_selection": "pooled validation AP, shared hyperparameters and threshold across domains",
+  "refit_on_validation": false,
+  "versions": {
+    "python": "3.14.8",
+    "sklearn": "1.9.1",
+    "pandas": "3.0.6",
+    "numpy": "2.5.3",
+    "joblib": "1.6.0"
+  },
+  "inputs": {
+    "peak_train_2023_2024.csv": "b0f47d3a25d662043b6cd607de5e6e382ce49bf310c9ecb1576415c209f559ed",
+    "peak_validation.csv": "c2082195d8a2e0e5951353bdf0b4b22e9c92761a39565493e751412964fd5297"
+  },
+  "selected": {
+    "random_forest_global": {
+      "candidate_id": "random_forest_global_calendar0_config2",
+      "algorithm": "random_forest",
+      "strategy": "global",
+      "calendar": false,
+      "params": {
+        "n_estimators": 160,
+        "max_depth": 12,
+        "min_samples_leaf": 20,
+        "max_features": "sqrt",
+        "class_weight": "balanced_subsample"
+      },
+      "metrics": {
+        "rows": 7000,
+        "positive_rows": 908,
+        "prevalence": 0.12971428571428573,
+        "average_precision": 0.2814010589165381,
+        "threshold": 0.5520485523603172,
+        "precision": 0.2898550724637681,
+        "recall": 0.46255506607929514,
+        "f1": 0.3563852354688163,
+        "alerts": 1449,
+        "tn": 5063,
+        "fp": 1029,
+        "fn": 488,
+        "tp": 420
+      },
+      "numeric_features": [
+        "lag_1",
+        "lag_2",
+        "lag_3",
+        "lag_4",
+        "lag_5",
+        "lag_6",
+        "lag_7",
+        "mean_3",
+        "mean_7",
+        "mean_30",
+        "trend_30",
+        "volatility_iqr_30",
+        "peak_intensity_7"
+      ],
+      "categorical_features": [
+        "domain",
+        "topic",
+        "topic_type"
+      ]
+    },
+    "random_forest_local": {
+      "candidate_id": "random_forest_local_calendar0_config1",
+      "algorithm": "random_forest",
+      "strategy": "local",
+      "calendar": false,
+      "params": {
+        "n_estimators": 160,
+        "max_depth": 12,
+        "min_samples_leaf": 5,
+        "max_features": "sqrt",
+        "class_weight": "balanced_subsample"
+      },
+      "metrics": {
+        "rows": 7000,
+        "positive_rows": 908,
+        "prevalence": 0.12971428571428573,
+        "average_precision": 0.26269919333988784,
+        "threshold": 0.4405080977670616,
+        "precision": 0.2732661529342027,
+        "recall": 0.5077092511013216,
+        "f1": 0.3552986512524085,
+        "alerts": 1687,
+        "tn": 4866,
+        "fp": 1226,
+        "fn": 447,
+        "tp": 461
+      },
+      "numeric_features": [
+        "lag_1",
+        "lag_2",
+        "lag_3",
+        "lag_4",
+        "lag_5",
+        "lag_6",
+        "lag_7",
+        "mean_3",
+        "mean_7",
+        "mean_30",
+        "trend_30",
+        "volatility_iqr_30",
+        "peak_intensity_7"
+      ],
+      "categorical_features": [
+        "topic",
+        "topic_type"
+      ]
+    },
+    "hist_gradient_boosting_global": {
+      "candidate_id": "hist_gradient_boosting_global_calendar1_config2",
+      "algorithm": "hist_gradient_boosting",
+      "strategy": "global",
+      "calendar": true,
+      "params": {
+        "max_iter": 150,
+        "learning_rate": 0.08,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 40,
+        "l2_regularization": 3.0,
+        "early_stopping": false
+      },
+      "metrics": {
+        "rows": 7000,
+        "positive_rows": 908,
+        "prevalence": 0.12971428571428573,
+        "average_precision": 0.2669522154034617,
+        "threshold": 0.1801027647145051,
+        "precision": 0.299229152067274,
+        "recall": 0.47026431718061673,
+        "f1": 0.3657387580299786,
+        "alerts": 1427,
+        "tn": 5092,
+        "fp": 1000,
+        "fn": 481,
+        "tp": 427
+      },
+      "numeric_features": [
+        "lag_1",
+        "lag_2",
+        "lag_3",
+        "lag_4",
+        "lag_5",
+        "lag_6",
+        "lag_7",
+        "mean_3",
+        "mean_7",
+        "mean_30",
+        "trend_30",
+        "volatility_iqr_30",
+        "peak_intensity_7",
+        "forecast_day_of_week",
+        "target_week_of_year"
+      ],
+      "categorical_features": [
+        "domain",
+        "topic",
+        "topic_type"
+      ]
+    },
+    "hist_gradient_boosting_local": {
+      "candidate_id": "hist_gradient_boosting_local_calendar1_config1",
+      "algorithm": "hist_gradient_boosting",
+      "strategy": "local",
+      "calendar": true,
+      "params": {
+        "max_iter": 150,
+        "learning_rate": 0.08,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "l2_regularization": 1.0,
+        "early_stopping": false
+      },
+      "metrics": {
+        "rows": 7000,
+        "positive_rows": 908,
+        "prevalence": 0.12971428571428573,
+        "average_precision": 0.27170258491793553,
+        "threshold": 0.22284761542662446,
+        "precision": 0.3009950248756219,
+        "recall": 0.3997797356828194,
+        "f1": 0.3434247871333964,
+        "alerts": 1206,
+        "tn": 5249,
+        "fp": 843,
+        "fn": 545,
+        "tp": 363
+      },
+      "numeric_features": [
+        "lag_1",
+        "lag_2",
+        "lag_3",
+        "lag_4",
+        "lag_5",
+        "lag_6",
+        "lag_7",
+        "mean_3",
+        "mean_7",
+        "mean_30",
+        "trend_30",
+        "volatility_iqr_30",
+        "peak_intensity_7",
+        "forecast_day_of_week",
+        "target_week_of_year"
+      ],
+      "categorical_features": [
+        "topic",
+        "topic_type"
+      ]
+    }
+  },
+  "winners": {
+    "global": "random_forest_global",
+    "local": "hist_gradient_boosting_local"
+  }
+}
