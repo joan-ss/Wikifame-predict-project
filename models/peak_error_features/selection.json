@@ -1,0 +1,169 @@
+{
+  "selected": "baseline",
+  "selection_metric": "validation roc_auc",
+  "threshold_metric": "validation F1",
+  "test_used": false,
+  "exploratory": true,
+  "params": {
+    "max_iter": 320,
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 4,
+    "min_samples_leaf": 60,
+    "l2_regularization": 5.0,
+    "early_stopping": false
+  },
+  "groups": {
+    "episode_state": [
+      "active_peak",
+      "active_peak_age",
+      "recent_start_3d"
+    ],
+    "annual_calendar": [
+      "calendar_year_max_ratio",
+      "calendar_year_high_days"
+    ]
+  },
+  "versions": {
+    "python": "3.12.4",
+    "sklearn": "1.4.2",
+    "pandas": "2.2.2",
+    "numpy": "1.26.4"
+  },
+  "inputs": {
+    "data\\processed\\peak_prediction_dataset_2022_2025.csv": "41a34c703915d44f37be883d9e815a51e50a177a78b19c033b80c286704155dd",
+    "data\\processed\\peak_train_context.csv": "066e5e488c944766f6967b9f54c59fa3f1c6d0223db50c1de96d73c3362f43ba",
+    "data\\processed\\peak_validation_context.csv": "15ffbcb9d115afbffaa58552734ca1b73484b98918a051931cec050532c0fc04",
+    "models\\peak_risk\\selection.json": "123a778dccbae047cc4bf4b5a0443ef7ae30f300bcf54db32208470c866d0fe4"
+  },
+  "variants": {
+    "baseline": {
+      "added": [],
+      "threshold": 0.21390151771232202,
+      "validation": {
+        "domain": "all",
+        "rows": 7000,
+        "positive_rows": 908,
+        "prevalence": 0.12971428571428573,
+        "average_precision": 0.3688915574246301,
+        "threshold": 0.21390151771232202,
+        "precision": 0.35522904062229904,
+        "recall": 0.4526431718061674,
+        "f1": 0.3980629539951574,
+        "alerts": 1157,
+        "tn": 5346,
+        "fp": 746,
+        "fn": 497,
+        "tp": 411,
+        "roc_auc": 0.7489878941400725,
+        "accuracy": 0.8224285714285714
+      },
+      "episodes": {
+        "evaluable_episodes": 135,
+        "covered_episodes": 97,
+        "episode_coverage": 0.7185185185185186,
+        "median_lead_days": 7.0,
+        "alerts_per_week": 46.28
+      }
+    },
+    "episode_state": {
+      "added": [
+        "active_peak",
+        "active_peak_age",
+        "recent_start_3d"
+      ],
+      "threshold": 0.21733675288704613,
+      "validation": {
+        "domain": "all",
+        "rows": 7000,
+        "positive_rows": 908,
+        "prevalence": 0.12971428571428573,
+        "average_precision": 0.36768757974644173,
+        "threshold": 0.21733675288704613,
+        "precision": 0.3600713012477718,
+        "recall": 0.44493392070484583,
+        "f1": 0.3980295566502463,
+        "alerts": 1122,
+        "tn": 5374,
+        "fp": 718,
+        "fn": 504,
+        "tp": 404,
+        "roc_auc": 0.7483571470925978,
+        "accuracy": 0.8254285714285714
+      },
+      "episodes": {
+        "evaluable_episodes": 135,
+        "covered_episodes": 97,
+        "episode_coverage": 0.7185185185185186,
+        "median_lead_days": 7.0,
+        "alerts_per_week": 44.88
+      }
+    },
+    "annual_calendar": {
+      "added": [
+        "calendar_year_max_ratio",
+        "calendar_year_high_days"
+      ],
+      "threshold": 0.20956193495400668,
+      "validation": {
+        "domain": "all",
+        "rows": 7000,
+        "positive_rows": 908,
+        "prevalence": 0.12971428571428573,
+        "average_precision": 0.3689261190375782,
+        "threshold": 0.20956193495400668,
+        "precision": 0.34962089300758215,
+        "recall": 0.45704845814977973,
+        "f1": 0.39618138424821003,
+        "alerts": 1187,
+        "tn": 5320,
+        "fp": 772,
+        "fn": 493,
+        "tp": 415,
+        "roc_auc": 0.747557821191076,
+        "accuracy": 0.8192857142857143
+      },
+      "episodes": {
+        "evaluable_episodes": 135,
+        "covered_episodes": 96,
+        "episode_coverage": 0.7111111111111111,
+        "median_lead_days": 7.0,
+        "alerts_per_week": 47.48
+      }
+    },
+    "both": {
+      "added": [
+        "active_peak",
+        "active_peak_age",
+        "recent_start_3d",
+        "calendar_year_max_ratio",
+        "calendar_year_high_days"
+      ],
+      "threshold": 0.21261774935229044,
+      "validation": {
+        "domain": "all",
+        "rows": 7000,
+        "positive_rows": 908,
+        "prevalence": 0.12971428571428573,
+        "average_precision": 0.36758612464958723,
+        "threshold": 0.21261774935229044,
+        "precision": 0.3517417162276975,
+        "recall": 0.45594713656387664,
+        "f1": 0.3971223021582734,
+        "alerts": 1177,
+        "tn": 5329,
+        "fp": 763,
+        "fn": 494,
+        "tp": 414,
+        "roc_auc": 0.7485313301766453,
+        "accuracy": 0.8204285714285714
+      },
+      "episodes": {
+        "evaluable_episodes": 135,
+        "covered_episodes": 96,
+        "episode_coverage": 0.7111111111111111,
+        "median_lead_days": 7.0,
+        "alerts_per_week": 47.08
+      }
+    }
+  }
+}

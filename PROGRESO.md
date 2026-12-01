@@ -475,3 +475,164 @@ Se ejecutó con `C:\Users\joans\anaconda3\python.exe`. Los archivos del experime
 ## Punto de continuación
 
 El piloto de 40 artículos queda completado hasta el **paso 9**. El **paso 10** está pendiente: ampliar a 150 artículos y cinco dominios con el muestreo previsto en el plan. Cualquier cambio metodológico posterior deberá distinguirse de esta evaluación ya completada y validarse con datos reservados para ese nuevo experimento.
+
+## Nuevas variables de dinámica del tráfico y feature importance
+
+Se ha ejecutado un experimento exploratorio adicional sobre los mismos 40 artículos, las 29.000 filas de entrenamiento y las 7.000 de validación. [Informe](reports/noves_variables.html) · [Comparación CSV](reports/peak_momentum/summary.csv) · [Importancias CSV](reports/peak_momentum/importance.csv) · [Manifiesto](models/peak_momentum/selection.json).
+
+El script `scripts/momentum_features.py` calcula nueve predictores usando únicamente visitas disponibles hasta el cierre del día de emisión:
+
+- **Aceleración:** `log_growth_1d`, `log_growth_3d`, `growth_acceleration_3d`. Cambios de log(1+visitas) a uno y tres días, y diferencia entre el crecimiento de tres días reciente y el de los tres días anteriores.
+- **Persistencia:** `rising_days_7d`, `rising_streak`, `positive_growth_share_7d`. Número de días de subida, racha consecutiva y fracción de variación absoluta que corresponde a subidas.
+- **Sorpresa:** `weekday_log_surprise`, `log_surprise_z30`, `drawdown_from_max_7d`. Desviación respecto del mismo día de las cuatro semanas anteriores, desviación estandarizada con los 30 días anteriores y distancia logarítmica al máximo de siete días. Una historia sin varianza deja el z-score como desconocido.
+
+Se compararon los tres grupos y sus combinaciones: ocho variantes incluida la referencia completa reentrenada. Se mantuvieron hiperparámetros y semilla de la arquitectura anterior; el umbral de cada variante maximiza F1 de validación. La elección usa AUC-ROC, con menor número de variables en empates exactos. El test histórico no se ha evaluado ni usado para elegir.
+
+| Variante | Variables | AUC-ROC | AP | Accuracy | Precisión | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Referencia completa | 32 | 0,746225 | 0,363813 | 0,822714 | 0,355844 | 0,452643 | 0,398449 |
+| Aceleración, seleccionada | 35 | 0,748988 | 0,368892 | 0,822429 | 0,355229 | 0,452643 | 0,398063 |
+| Persistencia | 35 | 0,746433 | 0,365343 | 0,824000 | 0,357394 | 0,447137 | 0,397260 |
+| Los tres grupos | 41 | 0,745434 | 0,360874 | 0,790714 | 0,312962 | 0,513216 | 0,388819 |
+
+La aceleración mejora AUC en 0,002763 y AP en 0,005079, pero no mejora accuracy ni F1 al umbral elegido. La mayor accuracy entre las variantes corresponde a persistencia. Predecir siempre ausencia de pico daría accuracy de 0,870286 con recall cero, por lo que accuracy no se usa como criterio de selección. El candidato seleccionado cubre 97 de 135 episodios evaluables. Se guarda como candidato independiente en `models/peak_momentum/selected.joblib`; no reemplaza los modelos de experimentos anteriores.
+
+Después de seleccionar, se calcula importancia por permutación en validación para sus 35 variables y conjuntamente para el grupo de aceleración: seis repeticiones de bloques de siete días, intercambiados entre artículos y fechas. Las principales caídas medias de AUC son `peak_start_rate_365d` (0,021151), `prior_year_target_max_threshold_ratio` (0,016016), `peak_intensity_7` (0,015990) y `views_to_peak_threshold` (0,014368). El grupo nuevo completo tiene caída de 0,001236. La sensibilidad por permutación no es una contribución causal; las variables correlacionadas pueden sustituirse. La desviación entre repeticiones no es un intervalo de confianza.
+
+La comparación es exploratoria porque reutiliza validación para seleccionar y explicar. No se afirma significación estadística ni mejora confirmada fuera de ese periodo. Los resultados se comparan con una referencia reentrenada en el mismo entorno, no con el modelo antiguo de otra versión de scikit-learn.
+
+Se ejecutó con `C:\Users\joans\anaconda3\python.exe`, Python 3.12.4, scikit-learn 1.4.2, pandas 2.2.2 y NumPy 1.26.4. Pasaron las **30 pruebas**. Se verificaron todas las métricas guardadas de las ocho variantes, las 7.000 predicciones sin duplicados, los umbrales y avisos, las 35 importancias individuales y la del grupo. La recarga del candidato reproduce las puntuaciones guardadas. Para comparar puntuaciones CSV con umbrales exactos se utilizó `float_precision='round_trip'`. El informe HTML se ha comprobado estructuralmente; no se ha realizado inspección visual en navegador.
+
+```powershell
+& C:/Users/joans/anaconda3/python.exe scripts/experiment_momentum.py
+& C:/Users/joans/anaconda3/python.exe -m unittest discover -s tests -q
+```
+
+## Auditoría de errores y sensibilidad de la definición de pico
+
+Se revisaron las 7.000 ventanas de validación del candidato de 35 variables, sin reentrenar ni modificar datos, etiquetas o modelos originales. Todos los diagnósticos terminan en junio de 2025; no se ha usado el test histórico. [Informe con 22 gráficas](reports/errors_i_definicio_pic.html) · [Auditoría por ventana](reports/peak_definition_audit/window_audit.csv) · [Sensibilidad](reports/peak_definition_audit/definition_sensitivity.csv) · [Episodios por dominio](reports/peak_definition_audit/episodes_by_domain.csv) · [Manifiesto](reports/peak_definition_audit/audit.json).
+
+La regla actual exige visitas estrictamente superiores a `max(2 × mediana_30, mediana_30 + 3 × IQR_30)`, calculando la referencia con los 30 días anteriores. La etiqueta predice un **inicio nuevo** entre mañana y siete días después, no cualquier tráfico alto dentro de ese horizonte.
+
+### Errores actuales, con la definición y modelo originales
+
+El candidato conserva AUC-ROC **0,748988**, AP **0,368892**, accuracy **82,2429 %**, precisión **35,5229 %**, recall por ventana **45,2643 %** y F1 **0,398063**. Hay 411 verdaderos positivos, 746 falsos positivos, 497 falsos negativos y 5.346 verdaderos negativos.
+
+- De los 746 avisos falsos, 85 se emiten en un día ya alto. Otros 80 tienen un inicio en los últimos tres días, aunque el día de emisión ya no sea alto. Son categorías excluyentes: 165 ventanas, el 22,12 % de los falsos avisos. No son 165 eventos independientes ni implica que todos sean avisos útiles.
+- En 201 ventanas adicionales, alguna definición alternativa produce un inicio dentro del horizonte. Otras 76 tienen un inicio en los días 8–14 y nueve se acercan al umbral (80–100 %) sin entrar en las categorías anteriores. Quedan 295 sin esos indicadores cercanos. Las categorías se asignan con prioridad documentada; las banderas detalladas se solapan y se guardan por separado. Los días 8–14 desconocidos al final de junio se conservan como desconocidos.
+- Se anticipan 97 de 135 episodios evaluables (71,85 %), pero con gran diferencia por dominio: **86/94 en deporte (91,49 %)** y **11/41 en ciencia y tecnología (26,83 %)**. De los 38 episodios no anticipados, 30 son de ciencia y tecnología. Ejemplos no anticipados incluyen Alan Turing el 23 de junio, Albert Einstein el 14 de marzo y Apple Inc. el 9 de enero.
+
+### Definiciones alternativas: diagnóstico, no nuevos resultados de entrenamiento
+
+Se comparan las mismas puntuaciones y el mismo umbral de aviso, 0,21390151771232202, contra etiquetas alternativas. El número de inicios corresponde al semestre completo; solo 135 de los 143 originales cuentan con los siete días previos de predicciones requeridos para la cobertura.
+
+| Definición | Inicios | Ventanas positivas | AUC-ROC | AP | Accuracy | Precisión | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Actual: mínimo 2 × mediana y 3 IQR | 143 | 908 | 0,748988 | 0,368892 | 0,822429 | 0,355229 | 0,452643 | 0,398063 |
+| Mínimo 1,5 × mediana y 3 IQR | 216 | 1.338 | 0,708008 | 0,394125 | 0,786143 | 0,431288 | 0,372945 | 0,400000 |
+| Mínimo 2 × mediana y 2 IQR | 167 | 1.040 | 0,762250 | 0,411686 | 0,821571 | 0,409680 | 0,455769 | 0,431497 |
+| Mínimo 1,5 × mediana y 2 IQR | 288 | 1.719 | 0,721208 | 0,469440 | 0,766000 | 0,535004 | 0,360093 | 0,430459 |
+| Umbral actual, agrupando pausas de hasta 2 días | 133 | 870 | 0,743745 | 0,332905 | 0,821286 | 0,335350 | 0,445977 | 0,382832 |
+
+La variante de **2 IQR manteniendo el doble de la mediana** es la candidata más razonable para revisar: conserva una exigencia de subida fuerte y añade menos episodios que reducir el mínimo a 1,5. Añade 34 fechas de inicio y elimina diez (desplaza o une episodios), con saldo neto de 24. Cambia 166 etiquetas de ventana: 149 pasan a positivas y 17 a negativas. Entre los avisos emitidos, 80 falsos positivos pasan a positivos y 17 verdaderos positivos pasan a negativos; no es una ganancia de predicción, sino un cambio de objetivo.
+
+Hay evidencia visual de exclusiones discutibles: **UEFA Champions League, 12 de marzo de 2025**, registra 80.708 visitas frente a mediana 13.452 (6 veces), umbral actual 82.452,75 y umbral con 2 IQR 59.452,5. **Lewis Hamilton, 22 de marzo**, registra 43.456 frente a mediana 13.583,5, umbral actual 49.744,75 y alternativo 37.691. Son candidatos a revisión, no etiquetas humanas verificadas ni atribuciones a eventos externos.
+
+**Conclusión:** mantener la definición actual como referencia y estudiar 2 IQR como alternativa, sin reemplazo automático. La validez debe juzgarse por los episodios que representa, no por aumentar AUC. AP cambia también por el aumento de prevalencia. La variante de 2 IQR no añade verdaderos positivos entre los avisos de ciencia y tecnología; cambiar la definición no resuelve la principal debilidad del modelo. Si se adopta otra regla, habrá que regenerar etiquetas y predictores dependientes de picos, reentrenar referencias y confirmar resultados en datos reservados.
+
+Pasaron **33 pruebas**. Se verificó la coincidencia exacta de las 7.000 etiquetas originales recalculadas con las guardadas, las 15 filas de métricas (cinco definiciones y tres ámbitos), los errores, las coberturas y los límites del horizonte. Se inspeccionaron visualmente cuatro gráficas representativas: Le Mans, Alan Turing, Champions League y Lewis Hamilton. El informe y los CSV conservan la trazabilidad; no se han modificado los modelos.
+
+```powershell
+& C:/Users/joans/anaconda3/python.exe scripts/audit_peak_definition.py
+& C:/Users/joans/anaconda3/python.exe -m unittest discover -s tests -q
+```
+
+Preferencia de seguimiento: en cada experimento posterior, mostrar las métricas antes y después, e identificar explícitamente validación, test o cambio de etiquetas.
+
+## Variables dirigidas a los errores observados
+
+Se revisaron los errores anteriores y se probaron cinco variables nuevas con la definición original de pico. El diagnóstico principal sigue siendo 30 de 38 episodios no anticipados en ciencia y tecnología, y 165 de 746 falsas alertas emitidas en días ya altos o con un inicio en los tres días anteriores (categorías excluyentes). Son ventanas, no eventos independientes.
+
+`scripts/experiment_error_features.py` compara cuatro configuraciones con idénticos hiperparámetros, entrenamiento 2023–2024 y validación enero–junio 2025: referencia de 35 variables, estado del episodio, calendario anual y ambos grupos. Estado añade día actualmente alto, edad de la racha alta e inicio en los últimos tres días. Calendario añade máximo de intensidad y número de días altos en los siete días equivalentes del año natural anterior, para probar fechas fijas frente al desplazamiento existente de 52 semanas. Solo usa información anterior o disponible al cierre del día de emisión.
+
+| Variante | AUC-ROC | AP | Accuracy | Precisión | Recall | F1 | FP | FN |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Referencia | 0,748988 | 0,368892 | 0,822429 | 0,355229 | 0,452643 | 0,398063 | 746 | 497 |
+| Estado del episodio | 0,748357 | 0,367688 | 0,825429 | 0,360071 | 0,444934 | 0,398030 | 718 | 504 |
+| Calendario anual | 0,747558 | 0,368926 | 0,819286 | 0,349621 | 0,457048 | 0,396181 | 772 | 493 |
+| Ambos | 0,748531 | 0,367586 | 0,820429 | 0,351742 | 0,455947 | 0,397122 | 763 | 494 |
+
+**Resultado: se conserva la referencia de 35 variables.** Ninguna variante mejora AUC. El estado reduce 28 falsos avisos, pero pierde siete ventanas positivas detectadas; no representa una mejora general. El calendario anual recupera cuatro ventanas positivas, a costa de 26 falsas alertas más. Cada umbral se elige por F1 de validación; parte del cambio de avisos también depende del umbral.
+
+El déficit por dominio persiste: la referencia tiene recall por ventana de 12,24 % en ciencia y tecnología frente a 61,07 % en deporte. Estas variables no resuelven ese desequilibrio. No se puede atribuir causalidad a los errores solo con estas pruebas; información específica de eventos o un objetivo de alertas distinto son hipótesis futuras, no mejoras demostradas.
+
+[Informe](reports/variables_por_errores.html) · [Métricas por dominio](reports/peak_error_features/summary.csv) · [Predicciones](reports/peak_error_features/validation_predictions.csv) · [Manifiesto y selección](models/peak_error_features/selection.json). Se conservan los modelos anteriores. No se ha utilizado el test. La selección es exploratoria porque la validación también orientó las hipótesis.
+
+Pasaron 34 pruebas, incluida alineación por año natural, duración del episodio y ausencia de dependencia de visitas futuras. Se verificaron métricas y avisos de las cuatro variantes y reproducción de las puntuaciones de referencia anteriores con tolerancia 1e-14. Reproducción: `C:/Users/joans/anaconda3/python.exe scripts/experiment_error_features.py`.
+
+## Calendario explícito de aniversarios científicos y eventos anunciados
+
+Se probaron cuatro configuraciones manteniendo definición original, arquitectura, entrenamiento 2023–2024 y validación enero–junio 2025: referencia de 35 variables, dos variables de aniversarios, dos de cuenta atrás de eventos científicos y ambas parejas. [Informe](reports/contexto_cientifico.html) · [Métricas por dominio](reports/peak_science_context/summary.csv) · [Comparación de episodios](reports/peak_science_context/episode_comparison.csv) · [Manifiesto](models/peak_science_context/selection.json).
+
+El [catálogo de aniversarios](data/raw/scientist_anniversaries.csv) incluye nacimientos de los cuatro científicos de la muestra y fallecimientos de los tres fallecidos, sin seleccionar solo fechas que coincidan con errores. Son siete fechas históricas anteriores al entrenamiento, verificadas retrospectivamente el 1 de diciembre de 2026 con fuentes enlazadas en el CSV: NPS para Einstein, Marie Curie para Curie, el biógrafo Andrew Hodges para Turing y la Academia Pontificia de Ciencias para Doudna. No equivale a disponer de una captura archivada de esas páginas en 2023. Las variables son aniversario en próximos siete días y distancia al siguiente aniversario; el día actual se excluye del horizonte.
+
+Los eventos usan el catálogo existente `reports/peak_scheduled_events.csv`, restringido a ciencia y tecnología y registros verificados: días hasta el siguiente evento (máximo 30; 31 significa ninguno registrado próximo) y número de eventos en los próximos siete días. Se exige que el anuncio sea anterior al día de emisión para evitar asumir horas de publicación desconocidas. El catálogo es incompleto; no se interpreta ausencia de registro como ausencia real de eventos. No se han añadido lanzamientos retrospectivamente por coincidir con picos.
+
+| Variante | AUC-ROC | AP | Accuracy | Precisión | Recall | F1 | FP | FN |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Referencia de 35 variables | 0,748988 | 0,368892 | 0,822429 | 0,355229 | 0,452643 | 0,398063 | 746 | 497 |
+| Aniversarios, 37 variables | 0,756144 | 0,378755 | 0,826000 | 0,364747 | 0,460352 | 0,407011 | 728 | 490 |
+| Cuenta atrás de eventos | 0,746184 | 0,365799 | 0,819143 | 0,350334 | 0,461454 | 0,398289 | 777 | 489 |
+| Ambas parejas | 0,755650 | 0,378107 | 0,807429 | 0,337758 | 0,504405 | 0,404594 | 898 | 450 |
+
+Se selecciona **aniversarios** por AUC de validación: +0,007156 AUC, +0,009863 AP, +0,3571 puntos porcentuales de accuracy, 18 falsas alertas menos y siete ventanas positivas detectadas más. Cada variante elige su umbral por F1 de validación: referencia 0,2139015; aniversarios 0,2131127. Se guarda como candidato independiente de 37 variables en `models/peak_science_context/selected.joblib`.
+
+En ciencia y tecnología, AUC pasa de 0,671610 a 0,690414; AP de 0,157147 a 0,202432; accuracy de 88,8857 % a 89,6000 %; precisión de 21,5569 % a 28,1250 %; recall por ventana de 12,2449 % a 15,3061 %; F1 de 0,156182 a 0,198238. Hay nueve ventanas positivas acertadas más y 16 falsas alertas menos. En deporte, AUC baja ligeramente de 0,769908 a 0,769657 y se pierden dos ventanas positivas detectadas.
+
+La cobertura global sube de 97/135 a 98/135 episodios: en ciencia permanece en **11/41** (recupera Alan Turing el 23 de junio y pierde CRISPR el 8 de abril); en deporte pasa de 86/94 a 87/94 al recuperar Ferrari el 21 de enero. El reentrenamiento global puede cambiar predicciones también fuera de los artículos con nuevos metadatos. La mejora por ventana no implica una ampliación de la cobertura científica; Einstein el 14 de marzo sigue sin anticiparse.
+
+**Conclusión:** los aniversarios aportan señal útil en esta validación, pero no resuelven la baja cobertura científica. Las hipótesis se formularon tras observar errores de validación y las fuentes se verificaron retrospectivamente. Se requiere confirmación temporal independiente; no se presenta significación estadística ni mejora en test. Los eventos más detallados del catálogo actual no mejoran el resultado por sí solos.
+
+Pasaron **35 pruebas**. Se verificaron límites de horizonte, cambio de año, exclusión del día actual y disponibilidad tras anuncio. Las puntuaciones de referencia coinciden con el experimento anterior (tolerancia 1e-14), las cuatro variantes reproducen sus métricas/avisos y el modelo seleccionado recargado reproduce sus predicciones. Se comprobaron los 135 episodios comunes. Reproducción: `C:/Users/joans/anaconda3/python.exe scripts/experiment_science_context.py`. El experimento reutiliza el corredor parametrizado de `experiment_error_features.py`; los experimentos anteriores conservan sus rutas y valores por defecto.
+
+## Comparación actualizada: global frente a locales con 37 variables
+
+Se ha repetido la comparación global/local con la configuración más reciente, incluyendo aceleración y aniversarios. [Informe con tablas y gráfico](reports/global_vs_local.html) · [CSV completo](reports/peak_global_local/summary.csv) · [Predicciones](reports/peak_global_local/validation_predictions.csv) · [Manifiesto](models/peak_global_local/comparison.json).
+
+- **Global:** un HistGradientBoosting entrenado con 40 artículos y 29.000 filas.
+- **Locales por dominio:** dos HistGradientBoosting independientes, uno para 20 artículos de deporte y otro para 20 de ciencia y tecnología, 14.500 filas cada uno. No son modelos por artículo.
+- Mismas 37 columnas, definición original, semilla 42 e hiperparámetros: 320 iteraciones, aprendizaje 0,05, cuatro hojas, mínimo 60 muestras por hoja, L2 de 5, sin early stopping. Dominio es constante en cada local; las variables de aniversarios también son constantes en deporte.
+- Entrenamiento 2023–2024 y validación enero–junio 2025, con las mismas 7.000 ventanas. No se usa test ni se ajustan hiperparámetros por dominio. Esta es una comparación controlada de partición del aprendizaje, no una búsqueda del mejor local posible.
+
+### Un umbral común por estrategia, elegido por F1 de validación
+
+| Modelo | AUC-ROC | AP | Accuracy | Precisión | Recall | F1 | FP | Episodios cubiertos |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Global | 0,756144 | 0,378755 | 0,826000 | 0,364747 | 0,460352 | 0,407011 | 728 | 98/135 |
+| Locales combinados | 0,738927 | 0,369461 | 0,764000 | 0,291480 | 0,572687 | 0,386330 | 1.264 | 106/135 |
+
+| Dominio | Modelo | AUC-ROC | AP | Precisión | Recall | F1 |
+|---|---|---:|---:|---:|---:|---:|
+| Ciencia y tecnología | Global | 0,690414 | 0,202432 | 0,281250 | 0,153061 | 0,198238 |
+| Ciencia y tecnología | Local | 0,657000 | 0,163665 | 0,169863 | 0,210884 | 0,188164 |
+| Deporte | Global | 0,769657 | 0,448220 | 0,378296 | 0,607492 | 0,466250 |
+| Deporte | Local | 0,763416 | 0,452374 | 0,322763 | 0,745928 | 0,450566 |
+
+El global supera el AUC tanto agregado como dentro de ambos dominios. La AP de deporte favorece ligeramente al local. El mayor recall local se acompaña de 536 falsos avisos adicionales en el total. Los umbrales comunes son 0,2131127 para global y 0,1666864 para locales; se usa el mismo criterio de elección, no el mismo valor numérico.
+
+### Separar aprendizaje local de umbral por dominio
+
+Sin reentrenar se optimizó F1 por dominio para ambas estrategias. AUC y AP permanecen iguales porque no cambian las puntuaciones. El global baja el umbral científico a 0,1268732 y mantiene deporte en 0,2131127; los locales usan 0,1083279 para ciencia y 0,2252148 para deporte.
+
+| Modelo con umbrales por dominio | Accuracy | Precisión | Recall | F1 | FP | Episodios cubiertos |
+|---|---:|---:|---:|---:|---:|---:|
+| Global | 0,785143 | 0,310433 | 0,537445 | 0,393548 | 1.084 | 115/135 |
+| Locales | 0,764286 | 0,282787 | 0,531938 | 0,369266 | 1.225 | 112/135 |
+
+Con el global, ciencia pasa de 11/41 a 28/41 episodios anticipados, pero de 115 a 471 falsas alertas; precisión 28,13 % → 19,62 % y recall por ventana 15,31 % → 39,12 %. No constituye una mejora automática: cambia el equilibrio entre cobertura y ruido. Maximizar F1 por separado no garantiza maximizar F1 agregado.
+
+**Conclusión:** conservar el global de 37 variables como referencia. Los locales con esta configuración no mejoran el resultado general; para aumentar cobertura científica puede evaluarse una política de umbrales por dominio según el coste de falsas alertas. El AUC total de los locales compara puntuaciones de dos modelos potencialmente en escalas distintas, por lo que también se presentan métricas dentro de cada dominio y su media simple. Cualquier ajuste adicional debe confirmarse temporalmente: la validación ya se ha reutilizado para elegir variables e hipótesis.
+
+Pasaron **36 pruebas**, incluida una prueba independiente que verifica aislamiento de filas de entrenamiento y enrutamiento de predicciones locales. Se verificaron las 12 filas de métricas, avisos de ambas políticas, las 37 columnas de cada modelo y las puntuaciones tras recargar los tres modelos (tolerancia 1e-14). El global reproduce exactamente la referencia anterior. Se inspeccionó visualmente el gráfico AUC/AP. Se conservan ambos sistemas en `models/peak_global_local/`; no se sustituyen los experimentos anteriores.
+
+Reproducción: `C:/Users/joans/anaconda3/python.exe scripts/compare_global_local.py`.

@@ -1,0 +1,7 @@
+category,windows,share_of_fp
+FP: sense senyal proper segons aquestes regles,295,0.39544235924932974
+FP: inici amb algun llindar alternatiu,201,0.26943699731903487
+FP: el dia de l’avís ja és alt,85,0.11394101876675604
+FP: inici ja produït en els últims 3 dies,80,0.10723860589812333
+FP: inici posterior (dies 8–14),76,0.10187667560321716
+FP: futur a prop del llindar (80–100 %),9,0.012064343163538873

@@ -1,0 +1,6 @@
+definition,added_start_dates,removed_start_dates,added_positive_windows,removed_positive_windows
+original,0,0,0,0
+lower_floor,85,12,450,20
+lower_iqr,34,10,149,17
+moderate,184,39,864,53
+merge_gap_2d,0,10,0,38

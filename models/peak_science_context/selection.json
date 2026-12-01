@@ -1,0 +1,168 @@
+{
+  "selected": "anniversaries",
+  "selection_metric": "validation roc_auc",
+  "threshold_metric": "validation F1",
+  "test_used": false,
+  "exploratory": true,
+  "params": {
+    "max_iter": 320,
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 4,
+    "min_samples_leaf": 60,
+    "l2_regularization": 5.0,
+    "early_stopping": false
+  },
+  "groups": {
+    "anniversaries": [
+      "anniversary_next_7d",
+      "days_to_anniversary"
+    ],
+    "event_countdown": [
+      "science_event_days",
+      "science_event_count_7d"
+    ]
+  },
+  "versions": {
+    "python": "3.12.4",
+    "sklearn": "1.4.2",
+    "pandas": "2.2.2",
+    "numpy": "1.26.4"
+  },
+  "inputs": {
+    "data\\processed\\peak_prediction_dataset_2022_2025.csv": "41a34c703915d44f37be883d9e815a51e50a177a78b19c033b80c286704155dd",
+    "data\\processed\\peak_train_context.csv": "066e5e488c944766f6967b9f54c59fa3f1c6d0223db50c1de96d73c3362f43ba",
+    "data\\processed\\peak_validation_context.csv": "15ffbcb9d115afbffaa58552734ca1b73484b98918a051931cec050532c0fc04",
+    "models\\peak_risk\\selection.json": "123a778dccbae047cc4bf4b5a0443ef7ae30f300bcf54db32208470c866d0fe4",
+    "data\\raw\\scientist_anniversaries.csv": "a3e94f8869d8b57d8cabab38fc85c58eb1d422e76351c301c1f202ec5242be39",
+    "reports\\peak_scheduled_events.csv": "410aca05e4c6ad673d378acd67c937b1d1f93be0d7cc40d42560cfb6ccb3893c"
+  },
+  "variants": {
+    "baseline": {
+      "added": [],
+      "threshold": 0.21390151771232202,
+      "validation": {
+        "domain": "all",
+        "rows": 7000,
+        "positive_rows": 908,
+        "prevalence": 0.12971428571428573,
+        "average_precision": 0.3688915574246301,
+        "threshold": 0.21390151771232202,
+        "precision": 0.35522904062229904,
+        "recall": 0.4526431718061674,
+        "f1": 0.3980629539951574,
+        "alerts": 1157,
+        "tn": 5346,
+        "fp": 746,
+        "fn": 497,
+        "tp": 411,
+        "roc_auc": 0.7489878941400725,
+        "accuracy": 0.8224285714285714
+      },
+      "episodes": {
+        "evaluable_episodes": 135,
+        "covered_episodes": 97,
+        "episode_coverage": 0.7185185185185186,
+        "median_lead_days": 7.0,
+        "alerts_per_week": 46.28
+      }
+    },
+    "anniversaries": {
+      "added": [
+        "anniversary_next_7d",
+        "days_to_anniversary"
+      ],
+      "threshold": 0.21311269314612355,
+      "validation": {
+        "domain": "all",
+        "rows": 7000,
+        "positive_rows": 908,
+        "prevalence": 0.12971428571428573,
+        "average_precision": 0.3787547576424603,
+        "threshold": 0.21311269314612355,
+        "precision": 0.3647469458987784,
+        "recall": 0.460352422907489,
+        "f1": 0.4070107108081792,
+        "alerts": 1146,
+        "tn": 5364,
+        "fp": 728,
+        "fn": 490,
+        "tp": 418,
+        "roc_auc": 0.7561438631150552,
+        "accuracy": 0.826
+      },
+      "episodes": {
+        "evaluable_episodes": 135,
+        "covered_episodes": 98,
+        "episode_coverage": 0.725925925925926,
+        "median_lead_days": 7.0,
+        "alerts_per_week": 45.84
+      }
+    },
+    "event_countdown": {
+      "added": [
+        "science_event_days",
+        "science_event_count_7d"
+      ],
+      "threshold": 0.21012322245928414,
+      "validation": {
+        "domain": "all",
+        "rows": 7000,
+        "positive_rows": 908,
+        "prevalence": 0.12971428571428573,
+        "average_precision": 0.36579941980515734,
+        "threshold": 0.21012322245928414,
+        "precision": 0.3503344481605351,
+        "recall": 0.46145374449339205,
+        "f1": 0.3982889733840304,
+        "alerts": 1196,
+        "tn": 5315,
+        "fp": 777,
+        "fn": 489,
+        "tp": 419,
+        "roc_auc": 0.7461836097604716,
+        "accuracy": 0.8191428571428572
+      },
+      "episodes": {
+        "evaluable_episodes": 135,
+        "covered_episodes": 100,
+        "episode_coverage": 0.7407407407407407,
+        "median_lead_days": 7.0,
+        "alerts_per_week": 47.84
+      }
+    },
+    "both": {
+      "added": [
+        "anniversary_next_7d",
+        "days_to_anniversary",
+        "science_event_days",
+        "science_event_count_7d"
+      ],
+      "threshold": 0.193095141156404,
+      "validation": {
+        "domain": "all",
+        "rows": 7000,
+        "positive_rows": 908,
+        "prevalence": 0.12971428571428573,
+        "average_precision": 0.3781066318742574,
+        "threshold": 0.193095141156404,
+        "precision": 0.33775811209439527,
+        "recall": 0.5044052863436124,
+        "f1": 0.4045936395759717,
+        "alerts": 1356,
+        "tn": 5194,
+        "fp": 898,
+        "fn": 450,
+        "tp": 458,
+        "roc_auc": 0.7556501485301731,
+        "accuracy": 0.8074285714285714
+      },
+      "episodes": {
+        "evaluable_episodes": 135,
+        "covered_episodes": 102,
+        "episode_coverage": 0.7555555555555555,
+        "median_lead_days": 7.0,
+        "alerts_per_week": 54.24
+      }
+    }
+  }
+}

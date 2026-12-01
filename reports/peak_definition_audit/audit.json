@@ -1,0 +1,54 @@
+{
+  "model": "acceleration",
+  "model_threshold": 0.21390151771232202,
+  "validation_rows": 7000,
+  "period": "2025-01-01 to 2025-06-30 target dates",
+  "test_used": false,
+  "retrained": false,
+  "source_model_unchanged": true,
+  "definitions": {
+    "original": [
+      2.0,
+      3.0,
+      0
+    ],
+    "lower_floor": [
+      1.5,
+      3.0,
+      0
+    ],
+    "lower_iqr": [
+      2.0,
+      2.0,
+      0
+    ],
+    "moderate": [
+      1.5,
+      2.0,
+      0
+    ],
+    "merge_gap_2d": [
+      2.0,
+      3.0,
+      2
+    ]
+  },
+  "false_alert_flags_overlapping": {
+    "issue_already_high": 85,
+    "start_in_previous_3_days": 157,
+    "high_day_in_next_7_but_no_start": 50,
+    "alternative_start_moderate": 244,
+    "alternative_start_any": 253,
+    "future_near_threshold_80pct": 287,
+    "start_days_8_14": 182
+  },
+  "false_alert_future14_unknown": 35,
+  "evaluable_episodes": 135,
+  "covered_episodes": 97,
+  "inputs": {
+    "data\\raw\\pageviews_2022.csv": "0843def19d61d3f0f615f61a3685e8aabe73a4d969104edabcd81a57c83318b7",
+    "data\\raw\\pageviews.csv": "b29055c812d9c5c6101f8f68ed9ad8c157a0dd026da7b939a87713af6bb10120",
+    "reports\\peak_momentum\\validation_predictions.csv": "cfef9db41c8233c46452dc066acfa377abec43617b0b2553b187c905c3dba20b",
+    "models\\peak_momentum\\selection.json": "444e8460349006a459c0843fa271a52255cfd89c4e8bfcf7ebcb9ef4850b7aef"
+  }
+}

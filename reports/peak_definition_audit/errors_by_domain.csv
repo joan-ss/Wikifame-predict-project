@@ -1,0 +1,9 @@
+domain,outcome,windows
+ciencia_tecnologia,FN,258
+ciencia_tecnologia,FP,131
+ciencia_tecnologia,TN,3075
+ciencia_tecnologia,TP,36
+deporte,FN,239
+deporte,FP,615
+deporte,TN,2271
+deporte,TP,375
