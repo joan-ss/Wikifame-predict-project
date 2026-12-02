@@ -606,28 +606,38 @@ Se ha repetido la comparación global/local con la configuración más reciente,
 
 ### Un umbral común por estrategia, elegido por F1 de validación
 
-| Modelo | AUC-ROC | AP | Accuracy | Precisión | Recall | F1 | FP | Episodios cubiertos |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Global | 0,756144 | 0,378755 | 0,826000 | 0,364747 | 0,460352 | 0,407011 | 728 | 98/135 |
-| Locales combinados | 0,738927 | 0,369461 | 0,764000 | 0,291480 | 0,572687 | 0,386330 | 1.264 | 106/135 |
+El AUC-PR se calcula por integración trapezoidal de la curva precisión-recall de las predicciones de validación. La AP pondera la precisión por el incremento de recall en cada umbral. La referencia aleatoria del AUC-PR es aproximadamente la tasa de positivos: 12,97 % en el conjunto (908/7.000), 8,40 % en ciencia y tecnología (294/3.500) y 17,54 % en deporte (614/3.500).
 
-| Dominio | Modelo | AUC-ROC | AP | Precisión | Recall | F1 |
-|---|---|---:|---:|---:|---:|---:|
-| Ciencia y tecnología | Global | 0,690414 | 0,202432 | 0,281250 | 0,153061 | 0,198238 |
-| Ciencia y tecnología | Local | 0,657000 | 0,163665 | 0,169863 | 0,210884 | 0,188164 |
-| Deporte | Global | 0,769657 | 0,448220 | 0,378296 | 0,607492 | 0,466250 |
-| Deporte | Local | 0,763416 | 0,452374 | 0,322763 | 0,745928 | 0,450566 |
+| Modelo | AUC-ROC | AUC-PR | AP | Accuracy | Precisión | Recall | F1 | FP | Episodios cubiertos |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Global | 0,756144 | 0,378327 | 0,378755 | 0,826000 | 0,364747 | 0,460352 | 0,407011 | 728 | 98/135 |
+| Locales combinados | 0,738927 | 0,369026 | 0,369461 | 0,764000 | 0,291480 | 0,572687 | 0,386330 | 1.264 | 106/135 |
 
-El global supera el AUC tanto agregado como dentro de ambos dominios. La AP de deporte favorece ligeramente al local. El mayor recall local se acompaña de 536 falsos avisos adicionales en el total. Los umbrales comunes son 0,2131127 para global y 0,1666864 para locales; se usa el mismo criterio de elección, no el mismo valor numérico.
+| Dominio | Modelo | AUC-ROC | AUC-PR | AP | Accuracy | Precisión | Recall | F1 | FP | Episodios cubiertos |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ciencia y tecnología | Global | 0,690414 | 0,200988 | 0,202432 | 0,896000 | 0,281250 | 0,153061 | 0,198238 | 115 | 11/41 |
+| Ciencia y tecnología | Local | 0,657000 | 0,162417 | 0,163665 | 0,847143 | 0,169863 | 0,210884 | 0,188164 | 303 | 20/41 |
+| Deporte | Global | 0,769657 | 0,447635 | 0,448220 | 0,756000 | 0,378296 | 0,607492 | 0,466250 | 613 | 87/94 |
+| Deporte | Local | 0,763416 | 0,451771 | 0,452374 | 0,680857 | 0,322763 | 0,745928 | 0,450566 | 961 | 86/94 |
+
+| Modelo | Avisos | Verdaderos positivos | Falsos positivos | Verdaderos negativos | Falsos negativos | Antelación mediana (días) | Avisos por semana |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Global | 1.146 | 418 | 728 | 5.364 | 490 | 7 | 45,84 |
+| Local de ciencia y tecnología | 365 | 62 | 303 | 2.903 | 232 | 3,5 | 14,60 |
+| Local de deporte | 1.419 | 458 | 961 | 1.925 | 156 | 7 | 56,76 |
+
+El global obtiene mayor AUC-ROC en el conjunto y en ambos dominios. En deporte, el local obtiene un AUC-PR y una AP ligeramente superiores. El mayor recall de los locales combinados se acompaña de 536 falsos avisos adicionales. Los umbrales comunes son 0,2131127 para el global y 0,1666864 para los locales.
 
 ### Separar aprendizaje local de umbral por dominio
 
-Sin reentrenar se optimizó F1 por dominio para ambas estrategias. AUC y AP permanecen iguales porque no cambian las puntuaciones. El global baja el umbral científico a 0,1268732 y mantiene deporte en 0,2131127; los locales usan 0,1083279 para ciencia y 0,2252148 para deporte.
+Sin reentrenar se optimizó F1 por dominio para ambas estrategias. El AUC-ROC, el AUC-PR y la AP permanecen iguales porque las puntuaciones son las mismas. El global baja el umbral científico a 0,1268732 y mantiene el de deporte en 0,2131127. Los locales usan 0,1083279 para ciencia y 0,2252148 para deporte.
 
 | Modelo con umbrales por dominio | Accuracy | Precisión | Recall | F1 | FP | Episodios cubiertos |
 |---|---:|---:|---:|---:|---:|---:|
 | Global | 0,785143 | 0,310433 | 0,537445 | 0,393548 | 1.084 | 115/135 |
-| Locales | 0,764286 | 0,282787 | 0,531938 | 0,369266 | 1.225 | 112/135 |
+| Locales combinados | 0,764286 | 0,282787 | 0,531938 | 0,369266 | 1.225 | 112/135 |
+| Local de ciencia y tecnología | 0,762857 | 0,159033 | 0,425170 | 0,231481 | 661 | 29/41 |
+| Local de deporte | 0,765714 | 0,388286 | 0,583062 | 0,466146 | 564 | 83/94 |
 
 Con el global, ciencia pasa de 11/41 a 28/41 episodios anticipados, pero de 115 a 471 falsas alertas; precisión 28,13 % → 19,62 % y recall por ventana 15,31 % → 39,12 %. No constituye una mejora automática: cambia el equilibrio entre cobertura y ruido. Maximizar F1 por separado no garantiza maximizar F1 agregado.
 
