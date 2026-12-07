@@ -1,0 +1,187 @@
+domain,topic,quota,title,topic_type
+deporte,fútbol,3,Zinedine Zidane,persona
+deporte,fútbol,3,Manchester United F.C.,organización
+deporte,fútbol,3,Copa Libertadores,evento
+deporte,fútbol,3,Goal kick,concepto
+deporte,fútbol,3,FIFA Club World Cup,evento
+deporte,fútbol,3,Diego Maradona,persona
+deporte,tenis,2,Roger Federer,persona
+deporte,tenis,2,Wimbledon Championships,evento
+deporte,tenis,2,Billie Jean King Cup,evento
+deporte,tenis,2,Tennis court,concepto
+deporte,tenis,2,Rafael Nadal,persona
+deporte,baloncesto,2,Sue Bird,persona
+deporte,baloncesto,2,Chicago Bulls,organización
+deporte,baloncesto,2,EuroLeague,evento
+deporte,baloncesto,2,Three-point field goal,concepto
+deporte,baloncesto,2,WNBA Finals,evento
+deporte,automovilismo,1,Ayrton Senna,persona
+deporte,automovilismo,1,McLaren,organización
+deporte,automovilismo,1,Indianapolis 500,evento
+deporte,automovilismo,1,Formula One,concepto
+deporte,otros deportes,2,Katie Ledecky,persona
+deporte,otros deportes,2,Boston Marathon,evento
+deporte,otros deportes,2,Cricket World Cup,evento
+deporte,otros deportes,2,International Olympic Committee,organización
+deporte,otros deportes,2,Volleyball,concepto
+ciencia_tecnologia,científicos,2,Barbara McClintock,persona
+ciencia_tecnologia,científicos,2,Richard Feynman,persona
+ciencia_tecnologia,científicos,2,Chien-Shiung Wu,persona
+ciencia_tecnologia,científicos,2,Rosalind Franklin,persona
+ciencia_tecnologia,científicos,2,Abdus Salam,persona
+ciencia_tecnologia,empresas tecnológicas,2,Texas Instruments,organización
+ciencia_tecnologia,empresas tecnológicas,2,Mozilla Corporation,organización
+ciencia_tecnologia,empresas tecnológicas,2,Canon Inc.,organización
+ciencia_tecnologia,empresas tecnológicas,2,Ericsson,organización
+ciencia_tecnologia,empresas tecnológicas,2,IBM,organización
+ciencia_tecnologia,tecnologías y productos,2,USB,concepto
+ciencia_tecnologia,tecnologías y productos,2,Raspberry Pi,producto
+ciencia_tecnologia,tecnologías y productos,2,Android (operating system),producto
+ciencia_tecnologia,tecnologías y productos,2,Bluetooth,concepto
+ciencia_tecnologia,tecnologías y productos,2,PlayStation 4,producto
+ciencia_tecnologia,descubrimientos y conceptos,2,Gravitational wave,concepto
+ciencia_tecnologia,descubrimientos y conceptos,2,Photosynthesis,concepto
+ciencia_tecnologia,descubrimientos y conceptos,2,Superconductivity,concepto
+ciencia_tecnologia,descubrimientos y conceptos,2,Doppler effect,concepto
+ciencia_tecnologia,descubrimientos y conceptos,2,Dark matter,concepto
+ciencia_tecnologia,misiones y proyectos científicos,2,Voyager 2,producto
+ciencia_tecnologia,misiones y proyectos científicos,2,Juno (spacecraft),producto
+ciencia_tecnologia,misiones y proyectos científicos,2,Cassini–Huygens,evento
+ciencia_tecnologia,misiones y proyectos científicos,2,New Horizons,producto
+ciencia_tecnologia,misiones y proyectos científicos,2,Apollo 13,evento
+cine_television,películas,6,Arrival (film),producto
+cine_television,películas,6,Spirited Away,producto
+cine_television,películas,6,The Godfather,producto
+cine_television,películas,6,Moonlight (2016 film),producto
+cine_television,películas,6,Seven Samurai,producto
+cine_television,películas,6,Mad Max: Fury Road,producto
+cine_television,películas,6,Portrait of a Lady on Fire,producto
+cine_television,películas,6,Do the Right Thing,producto
+cine_television,películas,6,North by Northwest,producto
+cine_television,series de televisión,6,Breaking Bad,producto
+cine_television,series de televisión,6,The Wire,producto
+cine_television,series de televisión,6,Fleabag,producto
+cine_television,series de televisión,6,The Good Place,producto
+cine_television,series de televisión,6,The Crown (TV series),producto
+cine_television,series de televisión,6,Twin Peaks,producto
+cine_television,series de televisión,6,Parks and Recreation,producto
+cine_television,series de televisión,6,Dark (TV series),producto
+cine_television,series de televisión,6,Call My Agent!,producto
+cine_television,intérpretes y dirección,6,Viola Davis,persona
+cine_television,intérpretes y dirección,6,Bong Joon Ho,persona
+cine_television,intérpretes y dirección,6,Pedro Almodóvar,persona
+cine_television,intérpretes y dirección,6,Michelle Yeoh,persona
+cine_television,intérpretes y dirección,6,Greta Gerwig,persona
+cine_television,intérpretes y dirección,6,Steve McQueen (director),persona
+cine_television,intérpretes y dirección,6,Satyajit Ray,persona
+cine_television,intérpretes y dirección,6,Frances McDormand,persona
+cine_television,intérpretes y dirección,6,Ava DuVernay,persona
+cine_television,estudios y cadenas,6,A24,organización
+cine_television,estudios y cadenas,6,Toho,organización
+cine_television,estudios y cadenas,6,Studio Ghibli,organización
+cine_television,estudios y cadenas,6,BBC One,organización
+cine_television,estudios y cadenas,6,HBO,organización
+cine_television,estudios y cadenas,6,Focus Features,organización
+cine_television,estudios y cadenas,6,Canal+,organización
+cine_television,estudios y cadenas,6,Universal Pictures,organización
+cine_television,estudios y cadenas,6,AMC (TV channel),organización
+cine_television,premios y festivales,6,Academy Awards,evento
+cine_television,premios y festivales,6,Cannes Film Festival,evento
+cine_television,premios y festivales,6,Venice Film Festival,evento
+cine_television,premios y festivales,6,Primetime Emmy Awards,evento
+cine_television,premios y festivales,6,Sundance Film Festival,evento
+cine_television,premios y festivales,6,Toronto International Film Festival,evento
+cine_television,premios y festivales,6,Golden Globe Awards,evento
+cine_television,premios y festivales,6,Berlin International Film Festival,evento
+cine_television,premios y festivales,6,Annie Awards,evento
+musica,artistas y grupos,6,Björk,persona
+musica,artistas y grupos,6,Nina Simone,persona
+musica,artistas y grupos,6,Daft Punk,organización
+musica,artistas y grupos,6,Radiohead,organización
+musica,artistas y grupos,6,Fela Kuti,persona
+musica,artistas y grupos,6,Dolly Parton,persona
+musica,artistas y grupos,6,Celia Cruz,persona
+musica,artistas y grupos,6,Kraftwerk,organización
+musica,artistas y grupos,6,Kate Bush,persona
+musica,artistas y grupos,6,Juan Gabriel,persona
+musica,álbumes y canciones,6,Kind of Blue,producto
+musica,álbumes y canciones,6,Thriller (album),producto
+musica,álbumes y canciones,6,OK Computer,producto
+musica,álbumes y canciones,6,Purple Rain (album),producto
+musica,álbumes y canciones,6,Abbey Road,producto
+musica,álbumes y canciones,6,Nevermind,producto
+musica,álbumes y canciones,6,What’s Going On (album),producto
+musica,álbumes y canciones,6,Hounds of Love,producto
+musica,álbumes y canciones,6,Songs in the Key of Life,producto
+musica,géneros y técnicas,6,Flamenco,concepto
+musica,géneros y técnicas,6,Salsa music,concepto
+musica,géneros y técnicas,6,Bluegrass music,concepto
+musica,géneros y técnicas,6,Afrobeat,concepto
+musica,géneros y técnicas,6,Bebop,concepto
+musica,géneros y técnicas,6,Samba,concepto
+musica,géneros y técnicas,6,Grunge,concepto
+musica,géneros y técnicas,6,Reggaeton,concepto
+musica,géneros y técnicas,6,Gregorian chant,concepto
+musica,sellos y orquestas,6,Motown,organización
+musica,sellos y orquestas,6,Blue Note Records,organización
+musica,sellos y orquestas,6,Deutsche Grammophon,organización
+musica,sellos y orquestas,6,Warp Records,organización
+musica,sellos y orquestas,6,London Symphony Orchestra,organización
+musica,sellos y orquestas,6,Berlin Philharmonic,organización
+musica,sellos y orquestas,6,Nonesuch Records,organización
+musica,sellos y orquestas,6,Atlantic Records,organización
+musica,sellos y orquestas,6,ECM Records,organización
+musica,festivales y premios,6,Grammy Awards,evento
+musica,festivales y premios,6,Latin Grammy Awards,evento
+musica,festivales y premios,6,Eurovision Song Contest,evento
+musica,festivales y premios,6,Glastonbury Festival,evento
+musica,festivales y premios,6,Montreux Jazz Festival,evento
+musica,festivales y premios,6,Newport Folk Festival,evento
+musica,festivales y premios,6,Rock in Rio,evento
+musica,festivales y premios,6,WOMAD,evento
+musica,festivales y premios,6,Coachella,evento
+politica,figuras políticas,6,Angela Merkel,persona
+politica,figuras políticas,6,Nelson Mandela,persona
+politica,figuras políticas,6,Jacinda Ardern,persona
+politica,figuras políticas,6,Ellen Johnson Sirleaf,persona
+politica,figuras políticas,6,Barack Obama,persona
+politica,figuras políticas,6,Shinzo Abe,persona
+politica,figuras políticas,6,Michelle Bachelet,persona
+politica,figuras políticas,6,Kofi Annan,persona
+politica,figuras políticas,6,Václav Havel,persona
+politica,partidos políticos,6,Labour Party (UK),organización
+politica,partidos políticos,6,Liberal Democratic Party (Japan),organización
+politica,partidos políticos,6,African National Congress,organización
+politica,partidos políticos,6,German Green Party,organización
+politica,partidos políticos,6,Indian National Congress,organización
+politica,partidos políticos,6,Workers' Party (Brazil),organización
+politica,partidos políticos,6,Democratic Party (United States),organización
+politica,partidos políticos,6,European People's Party,organización
+politica,partidos políticos,6,New Zealand Labour Party,organización
+politica,instituciones,6,European Parliament,organización
+politica,instituciones,6,Bundestag,organización
+politica,instituciones,6,United Nations Security Council,organización
+politica,instituciones,6,National Diet,organización
+politica,instituciones,6,Congress of the Republic of Peru,organización
+politica,instituciones,6,African Union,organización
+politica,instituciones,6,United States Senate,organización
+politica,instituciones,6,Parliament of Canada,organización
+politica,instituciones,6,European Commission,organización
+politica,elecciones y referéndums,6,2016 United Kingdom European Union membership referendum,evento
+politica,elecciones y referéndums,6,2020 United States presidential election,evento
+politica,elecciones y referéndums,6,2019 Indian general election,evento
+politica,elecciones y referéndums,6,1994 South African general election,evento
+politica,elecciones y referéndums,6,2021 German federal election,evento
+politica,elecciones y referéndums,6,2014 Scottish independence referendum,evento
+politica,elecciones y referéndums,6,2020 New Zealand general election,evento
+politica,elecciones y referéndums,6,2021 Chilean presidential election,evento
+politica,elecciones y referéndums,6,2019 European Parliament election,evento
+politica,sistemas y conceptos,6,Federalism,concepto
+politica,sistemas y conceptos,6,Parliamentary system,concepto
+politica,sistemas y conceptos,6,Separation of powers,concepto
+politica,sistemas y conceptos,6,Ranked-choice voting,concepto
+politica,sistemas y conceptos,6,Bicameralism,concepto
+politica,sistemas y conceptos,6,Coalition government,concepto
+politica,sistemas y conceptos,6,Proportional representation,concepto
+politica,sistemas y conceptos,6,Electoral college,concepto
+politica,sistemas y conceptos,6,Motion of no confidence,concepto

@@ -58,7 +58,7 @@ def predictor_columns(calendar, strategy):
 
 
 def build_pipeline(algorithm, params, calendar, strategy, *,
-                   extra_numeric_features=(), context_features=()):
+                   extra_numeric_features=(), context_features=(), excluded_features=()):
     numeric, categorical = predictor_columns(calendar, strategy)
     transformers = [
         ("numeric", "passthrough", [*numeric, *extra_numeric_features]),
@@ -71,6 +71,9 @@ def build_pipeline(algorithm, params, calendar, strategy, *,
                                       keep_empty_features=True)),
         ])
         transformers.insert(1, ("context", context, list(context_features)))
+    if excluded_features:
+        transformers = [(name, transform, kept) for name, transform, fields in transformers
+                        if (kept := [field for field in fields if field not in excluded_features])]
     preprocessing = ColumnTransformer(transformers, remainder="drop")
     if algorithm == "random_forest":
         model = RandomForestClassifier(**params, random_state=SEED, n_jobs=2)
@@ -104,7 +107,8 @@ def validation_metrics(y, probabilities, threshold):
     return result
 
 
-def fit_candidate(train, validation, algorithm, params, calendar, strategy, *, context_features=()):
+def fit_candidate(train, validation, algorithm, params, calendar, strategy, *,
+                  context_features=(), extra_numeric_features=(), excluded_features=()):
     models = {}
     probabilities = np.empty(len(validation), dtype=float)
     domains = ["all"] if strategy == "global" else sorted(train["domain"].unique())
@@ -116,7 +120,8 @@ def fit_candidate(train, validation, algorithm, params, calendar, strategy, *, c
         subset = train.loc[training_mask]
         if set(subset["peak_next_7d"]) != {0, 1}:
             raise ValueError(f"Both classes required in training: {domain}")
-        model = build_pipeline(algorithm, params, calendar, strategy, context_features=context_features)
+        model = build_pipeline(algorithm, params, calendar, strategy, context_features=context_features,
+                               extra_numeric_features=extra_numeric_features, excluded_features=excluded_features)
         model.fit(subset, subset["peak_next_7d"])
         if validation_mask.any():
             probabilities[validation_mask] = model.predict_proba(validation.loc[validation_mask])[:, 1]

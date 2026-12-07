@@ -1,0 +1,151 @@
+page_id,qid,title,domain,topic,topic_type
+2150841,Q615,Lionel Messi,deporte,fútbol,persona
+401877,Q170703,Boca Juniors,deporte,fútbol,organización
+44220,Q18756,UEFA Champions League,deporte,fútbol,evento
+244862,Q19323,FIFA Women's World Cup,deporte,fútbol,evento
+59682,Q323888,Heysel Stadium disaster,deporte,fútbol,evento
+187824,Q18531,Offside (association football),deporte,fútbol,concepto
+164910,Q11459,Serena Williams,deporte,tenis,persona
+97851,Q60874,Australian Open,deporte,tenis,evento
+227983,Q132377,Davis Cup,deporte,tenis,evento
+2020378,Q17017857,Tennis scoring system,deporte,tenis,concepto
+20455,Q41421,Michael Jordan,deporte,baloncesto,persona
+72891,Q157376,Golden State Warriors,deporte,baloncesto,organización
+890793,Q842375,NBA Finals,deporte,baloncesto,evento
+1806428,Q26001,FIBA Basketball World Cup,deporte,baloncesto,evento
+675561,Q9673,Lewis Hamilton,deporte,automovilismo,persona
+173009,Q169898,Scuderia Ferrari,deporte,automovilismo,organización
+1401596,Q187579,24 Hours of Le Mans,deporte,automovilismo,evento
+30498,Q33881,Tour de France,deporte,otros deportes,evento
+25406,Q16640,Rugby World Cup,deporte,otros deportes,evento
+38659992,Q7520267,Simone Biles,deporte,otros deportes,persona
+736,Q937,Albert Einstein,ciencia_tecnologia,científicos,persona
+20408,Q7186,Marie Curie,ciencia_tecnologia,científicos,persona
+1208,Q7251,Alan Turing,ciencia_tecnologia,científicos,persona
+36836014,Q56068,Jennifer Doudna,ciencia_tecnologia,científicos,persona
+856,Q312,Apple Inc.,ciencia_tecnologia,empresas tecnológicas,organización
+2875651,Q297879,ASML,ciencia_tecnologia,empresas tecnológicas,organización
+21197,Q8093,Nintendo,ciencia_tecnologia,empresas tecnológicas,organización
+832774,Q193701,SpaceX,ciencia_tecnologia,empresas tecnológicas,organización
+8841749,Q2766,IPhone,ciencia_tecnologia,tecnologías y productos,producto
+6097297,Q388,Linux,ciencia_tecnologia,tecnologías y productos,producto
+28249265,Q131723,Bitcoin,ciencia_tecnologia,tecnologías y productos,concepto
+59309871,Q63184502,PlayStation 5,ciencia_tecnologia,tecnologías y productos,producto
+59990826,Q17310682,CRISPR gene editing,ciencia_tecnologia,tecnologías y productos,concepto
+4650,Q589,Black hole,ciencia_tecnologia,descubrimientos y conceptos,concepto
+5024887,Q3887,Solar eclipse,ciencia_tecnologia,descubrimientos y conceptos,concepto
+24944,Q7950,Plate tectonics,ciencia_tecnologia,descubrimientos y conceptos,concepto
+20556903,Q402,Higgs boson,ciencia_tecnologia,descubrimientos y conceptos,concepto
+662,Q43653,Apollo 11,ciencia_tecnologia,misiones y proyectos científicos,evento
+434221,Q186447,James Webb Space Telescope,ciencia_tecnologia,misiones y proyectos científicos,producto
+37837437,Q1526343,Mars 2020,ciencia_tecnologia,misiones y proyectos científicos,evento
+2111459,Q333282,Goal kick,deporte,fútbol,concepto
+19961,Q18656,Manchester United F.C.,deporte,fútbol,organización
+299730,Q184795,Copa Libertadores,deporte,fútbol,evento
+30311,Q741118,Tennis court,deporte,tenis,concepto
+1108893,Q206984,Billie Jean King Cup,deporte,tenis,evento
+2214267,Q746826,Three-point field goal,deporte,baloncesto,concepto
+72866,Q128109,Chicago Bulls,deporte,baloncesto,organización
+20994,Q172030,McLaren,deporte,automovilismo,organización
+15147,Q40970,International Olympic Committee,deporte,otros deportes,organización
+36301418,Q137374,Katie Ledecky,deporte,otros deportes,persona
+55188,Q199654,Barbara McClintock,ciencia_tecnologia,científicos,persona
+90472,Q7474,Rosalind Franklin,ciencia_tecnologia,científicos,persona
+47768,Q193412,Texas Instruments,ciencia_tecnologia,empresas tecnológicas,organización
+40379651,Q37156,IBM,ciencia_tecnologia,empresas tecnológicas,organización
+35723752,Q5014725,PlayStation 4,ciencia_tecnologia,tecnologías y productos,producto
+3742,Q39531,Bluetooth,ciencia_tecnologia,tecnologías y productos,concepto
+24544,Q11982,Photosynthesis,ciencia_tecnologia,descubrimientos y conceptos,concepto
+8724,Q76436,Doppler effect,ciencia_tecnologia,descubrimientos y conceptos,concepto
+1770,Q182252,Apollo 13,ciencia_tecnologia,misiones y proyectos científicos,evento
+1978851,Q48546,Juno (spacecraft),ciencia_tecnologia,misiones y proyectos científicos,producto
+48320630,Q21527875,Moonlight (2016 film),cine_television,películas,producto
+73412,Q223139,North by Northwest,cine_television,películas,producto
+43991244,Q20382729,Arrival (film),cine_television,películas,producto
+73428,Q1141252,Do the Right Thing,cine_television,películas,producto
+31371,Q189540,Seven Samurai,cine_television,películas,producto
+2466773,Q47703,The Godfather,cine_television,películas,producto
+30307,Q2085,Twin Peaks,cine_television,series de televisión,producto
+52086235,Q28443710,Dark (TV series),cine_television,series de televisión,producto
+20803357,Q218035,Parks and Recreation,cine_television,series de televisión,producto
+31656377,Q16868648,Fleabag,cine_television,series de televisión,producto
+47048067,Q20707362,The Crown (TV series),cine_television,series de televisión,producto
+14426270,Q1079,Breaking Bad,cine_television,series de televisión,producto
+26572102,Q271967,Greta Gerwig,cine_television,intérpretes y dirección,persona
+19353741,Q4827381,Ava DuVernay,cine_television,intérpretes y dirección,persona
+18933424,Q8873,Satyajit Ray,cine_television,intérpretes y dirección,persona
+5195275,Q55171,Pedro Almodóvar,cine_television,intérpretes y dirección,persona
+275355,Q204299,Frances McDormand,cine_television,intérpretes y dirección,persona
+197279,Q706475,Steve McQueen (director),cine_television,intérpretes y dirección,persona
+38837739,Q16248298,A24,cine_television,estudios y cadenas,organización
+4765530,Q23633,HBO,cine_television,estudios y cadenas,organización
+408350,Q649649,Focus Features,cine_television,estudios y cadenas,organización
+801036,Q294660,AMC (TV channel),cine_television,estudios y cadenas,organización
+170326,Q168383,Universal Pictures,cine_television,estudios y cadenas,organización
+212157,Q191472,BBC One,cine_television,estudios y cadenas,organización
+1903781,Q566905,Annie Awards,cine_television,premios y festivales,evento
+18948039,Q130871,Berlin International Film Festival,cine_television,premios y festivales,evento
+32497,Q49024,Venice Film Festival,cine_television,premios y festivales,evento
+101460,Q42369,Cannes Film Festival,cine_television,premios y festivales,evento
+324,Q19020,Academy Awards,cine_television,premios y festivales,evento
+142724,Q1011547,Golden Globes,cine_television,premios y festivales,evento
+18933360,Q42455,Björk,musica,artistas y grupos,persona
+38252,Q44190,Radiohead,musica,artistas y grupos,organización
+17443,Q636,Kate Bush,musica,artistas y grupos,persona
+214233,Q174957,Nina Simone,musica,artistas y grupos,persona
+316130,Q313868,Fela Kuti,musica,artistas y grupos,persona
+8716,Q180453,Dolly Parton,musica,artistas y grupos,persona
+926304,Q173643,Abbey Road,musica,álbumes y canciones,producto
+143294,Q17444,Nevermind,musica,álbumes y canciones,producto
+586836,Q44320,Thriller (album),musica,álbumes y canciones,producto
+963273,Q1055992,Hounds of Love,musica,álbumes y canciones,producto
+84636,Q202996,OK Computer,musica,álbumes y canciones,producto
+196861,Q845040,Songs in the Key of Life,musica,álbumes y canciones,producto
+11558,Q9764,Flamenco,musica,géneros y técnicas,concepto
+51580,Q11365,Grunge,musica,géneros y técnicas,concepto
+60590,Q213714,Bluegrass music,musica,géneros y técnicas,concepto
+48145,Q105513,Bebop,musica,géneros y técnicas,concepto
+155469,Q26473,Gregorian chant,musica,géneros y técnicas,concepto
+394633,Q202930,Reggaeton,musica,géneros y técnicas,concepto
+167396,Q43327,Motown,musica,sellos y orquestas,organización
+148261,Q152222,Berlin Philharmonic,musica,sellos y orquestas,organización
+156725,Q543707,Warp Records,musica,sellos y orquestas,organización
+452570,Q311439,ECM Records,musica,sellos y orquestas,organización
+59610,Q202440,Atlantic Records,musica,sellos y orquestas,organización
+1047104,Q1849138,Nonesuch Records,musica,sellos y orquestas,organización
+623987,Q585056,"World of Music, Arts and Dance",musica,festivales y premios,evento
+9954,Q276,Eurovision Song Contest,musica,festivales y premios,evento
+44635,Q41254,Grammy Awards,musica,festivales y premios,evento
+79026,Q309066,Glastonbury Festival,musica,festivales y premios,evento
+451906,Q669118,Montreux Jazz Festival,musica,festivales y premios,evento
+494630,Q889872,Coachella,musica,festivales y premios,evento
+534366,Q76,Barack Obama,politica,figuras políticas,persona
+16844,Q1254,Kofi Annan,politica,figuras políticas,persona
+986814,Q320,Michelle Bachelet,politica,figuras políticas,persona
+72671,Q567,Angela Merkel,politica,figuras políticas,persona
+2642141,Q43179,Ellen Johnson Sirleaf,politica,figuras políticas,persona
+63299,Q36233,Václav Havel,politica,figuras políticas,persona
+5043544,Q29552,Democratic Party (United States),politica,partidos políticos,organización
+164231,Q232595,Liberal Democratic Party (Japan),politica,partidos políticos,organización
+12246,Q49766,Alliance 90/The Greens,politica,partidos políticos,organización
+2503,Q83162,African National Congress,politica,partidos políticos,organización
+224622,Q657089,Workers' Party (Brazil),politica,partidos políticos,organización
+19279158,Q9630,Labour Party (UK),politica,partidos políticos,organización
+87446,Q475689,Parliament of Canada,politica,instituciones,organización
+10634933,Q7159,African Union,politica,instituciones,organización
+31956,Q37470,United Nations Security Council,politica,instituciones,organización
+9581,Q8889,European Parliament,politica,instituciones,organización
+24909346,Q66096,United States Senate,politica,instituciones,organización
+9974,Q8880,European Commission,politica,instituciones,organización
+52435000,Q48771246,2020 New Zealand general election,politica,elecciones y referéndums,evento
+426828,Q957012,1994 South African general election,politica,elecciones y referéndums,evento
+24301729,Q1458570,2014 Scottish independence referendum,politica,elecciones y referéndums,evento
+48410011,Q22923830,2020 United States presidential election,politica,elecciones y referéndums,evento
+62672703,Q60823510,2021 Chilean general election,politica,elecciones y referéndums,evento
+37729052,Q21812812,2016 United Kingdom European Union membership referendum,politica,elecciones y referéndums,evento
+6036,Q837416,Coalition government,politica,sistemas y conceptos,concepto
+182113,Q166747,Parliamentary system,politica,sistemas y conceptos,concepto
+23298,Q13365595,Proportional representation,politica,sistemas y conceptos,concepto
+79771,Q1141323,Electoral college,politica,sistemas y conceptos,concepto
+208101,Q329547,Motion of no confidence,politica,sistemas y conceptos,concepto
+204299,Q189445,Bicameralism,politica,sistemas y conceptos,concepto

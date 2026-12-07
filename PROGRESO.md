@@ -474,7 +474,7 @@ Se ejecutó con `C:\Users\joans\anaconda3\python.exe`. Los archivos del experime
 
 ## Punto de continuación
 
-El piloto de 40 artículos queda completado hasta el **paso 9**. El **paso 10** está pendiente: ampliar a 150 artículos y cinco dominios con el muestreo previsto en el plan. Cualquier cambio metodológico posterior deberá distinguirse de esta evaluación ya completada y validarse con datos reservados para ese nuevo experimento.
+El piloto de 40 artículos queda completado hasta el **paso 9**. El **paso 10** se documenta en el [experimento completo de 150 artículos](#experimento-completo-de-150-artículos).
 
 ## Nuevas variables de dinámica del tráfico y feature importance
 
@@ -646,3 +646,50 @@ Con el global, ciencia pasa de 11/41 a 28/41 episodios anticipados, pero de 115 
 Pasaron **36 pruebas**, incluida una prueba independiente que verifica aislamiento de filas de entrenamiento y enrutamiento de predicciones locales. Se verificaron las 12 filas de métricas, avisos de ambas políticas, las 37 columnas de cada modelo y las puntuaciones tras recargar los tres modelos (tolerancia 1e-14). El global reproduce exactamente la referencia anterior. Se inspeccionó visualmente el gráfico AUC/AP. Se conservan ambos sistemas en `models/peak_global_local/`; no se sustituyen los experimentos anteriores.
 
 Reproducción: `C:/Users/joans/anaconda3/python.exe scripts/compare_global_local.py`.
+
+## Experimento completo de 150 artículos
+
+El experimento completo incorpora **110 artículos nuevos** y conserva los 40 del piloto. Deporte, ciencia y tecnología, cine y televisión, música y política aportan **30 artículos cada uno**. Como el plan solo fijaba cuotas por dominio, se asignaron cuotas por subtema antes de descargar las visitas. En los tres dominios nuevos se eligieron cinco subtemas de seis artículos. En deporte y ciencia y tecnología se ampliaron los subtemas del piloto. El sorteo usa semilla 42 sobre un catálogo manual de candidatos y pasa al siguiente candidato del estrato cuando falla la comprobación de elegibilidad o cobertura. [Candidatos y cuotas](data/raw/full/candidates.csv) · [Auditoría del sorteo](data/raw/full/sampling_audit.csv) · [Lista definitiva](data/raw/full/articles.csv)
+
+La API de MediaWiki confirmó los títulos canónicos, los `page_id`, los QID, la ausencia de desambiguaciones y una primera revisión anterior a 2022 para los artículos nuevos. Se descartó *Ranked-choice voting* por dos días sin datos. El CSV final contiene **219.150 observaciones** de 2022 a 2025, con 1.461 fechas por artículo, sin duplicados ni días ausentes. Se usaron visitas de la Wikipedia inglesa con el agente `user`, acceso `all-access` y granularidad diaria. En ASML y Coachella, los intervalos con títulos históricos se verificaron y corrigieron antes de entrenar. Coachella se asigna al título predominante en el día UTC del traslado. El historial de traslados se revisó para esas dos series a partir de discontinuidades detectadas en los recuentos. [API de MediaWiki](https://www.mediawiki.org/wiki/API:Query) · [API de Wikimedia Pageviews](https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html) · [Visitas](data/raw/full/pageviews.csv) · [Títulos históricos](data/raw/full/title_history.csv)
+
+Se mantuvo la definición de pico del piloto y el horizonte de siete días. El historial de 2022 sirve de contexto para entrenar con 2023–2024, como en la última fase del piloto. La validación comprende enero–junio de 2025 y el test julio–diciembre de 2025. En cada fila el horizonte completo pertenece a un único periodo. [Recuentos y exclusiones](reports/peak_full/data_summary.json)
+
+| Periodo objetivo | Filas | Ventanas positivas |
+|---|---:|---:|
+| Entrenamiento, 2023–2024 | 108.750 | 9.342 |
+| Validación, enero–junio de 2025 | 26.250 | 2.307 |
+| Test, julio–diciembre de 2025 | 26.700 | 2.165 |
+
+Se compararon **22 configuraciones** de Random Forest e HistGradientBoosting, globales y locales, además de las referencias de frecuencia histórica y subida reciente. La rejilla incluyó los predictores temporales estándar con y sin calendario y tres variantes HistGradientBoosting derivadas de la ablación del piloto. Se usaron variables de tráfico y metadatos aplicables a toda la muestra. El calendario de eventos y el catálogo de aniversarios del piloto tenían cobertura desigual entre dominios y se dejaron fuera. La selección usa AP de validación y el umbral que maximiza F1 en validación. Cada estrategia local aplica un único umbral a las predicciones combinadas de sus cinco clasificadores. [Comparación en validación](reports/peak_full/validation_candidates.csv) · [Manifiesto y versiones](models/peak_full/selection.json)
+
+Los modelos y los umbrales se congelan antes de puntuar el segundo semestre. El informe separa los 110 artículos nuevos de los 40 del piloto porque el segundo semestre de estos últimos ya se había examinado en el proyecto. El grupo nuevo evalúa fechas posteriores para artículos presentes en el entrenamiento. [Métricas de test](reports/peak_full/test_summary.csv) · [Predicciones y alertas](reports/peak_full/test_predictions.csv) · [Episodios de test](reports/peak_full/test_episodes.csv) · [Auditoría de test](reports/peak_full/test_audit.json)
+
+### Resultados del modelo completo
+
+Se seleccionó como referencia principal **HistGradientBoosting global con siete variables**. Obtuvo AP de **0,2783** en validación frente a **0,2780** de los cinco HistGradientBoosting locales combinados. Las siete variables son intensidad reciente, visitas respecto al umbral, tráfico relativo del día de la semana, nivel reciente frente a su referencia, tasa anual de inicios, máximo relativo en la semana equivalente del año anterior y tipo de entidad. El umbral global fijado en validación es **0,16697**. [Modelo global](models/peak_full/hist_gradient_boosting_global.joblib) · [Cinco modelos locales](models/peak_full/hist_gradient_boosting_local.joblib)
+
+| Modelo | AP de test | AUC-ROC | Precisión | F1 | Episodios anticipados |
+|---|---:|---:|---:|---:|---:|
+| HistGradientBoosting global | **0,2868** | **0,7401** | 27,1 % | 0,3164 | 187/307 |
+| HistGradientBoosting locales | 0,2731 | 0,7219 | 28,6 % | **0,3213** | 163/307 |
+| Random Forest global | 0,1937 | 0,6757 | 19,0 % | 0,2541 | 158/307 |
+| Random Forest locales | 0,1550 | 0,6473 | 16,3 % | 0,2260 | 160/307 |
+| Frecuencia histórica | 0,1690 | 0,6881 | 17,0 % | 0,2525 | 150/307 |
+| Subida reciente | 0,1268 | 0,6142 | 14,4 % | 0,2076 | 198/307 |
+
+| Grupo evaluado con el HistGradientBoosting global | AP de test | Episodios anticipados |
+|---|---:|---:|
+| Deporte | 0,4714 | 106/123 |
+| Ciencia y tecnología | 0,1521 | 19/42 |
+| Cine y televisión | 0,1282 | 12/40 |
+| Música | 0,1668 | 20/52 |
+| Política | 0,1512 | 30/50 |
+| 40 artículos del piloto | 0,4033 | 94/117 |
+| 110 artículos añadidos | 0,2094 | 93/190 |
+
+El global anticipó el 60,9 % de los episodios evaluables con una antelación mediana de siete días y emitió 2.219 falsas alertas por ventana. En los artículos añadidos, la precisión bajó al 23,1 % y la antelación mediana fue de seis días. La ventaja del global en AP agregada convive con una ventaja ligera de los locales en F1 al aplicar los umbrales seleccionados.
+
+Pasaron las 36 pruebas del repositorio. También se verificaron las cuotas, la cobertura de fechas, los cortes temporales, los hashes y la reproducción de las puntuaciones y alertas al recargar los modelos guardados.
+
+Los CSV descargados ya están guardados en `data/raw/full/`. Para volver a descargarlos se puede ejecutar `python -m scripts.download_full_peak_data`. Para reconstruir el dataset, entrenar y evaluar con los datos guardados se usa `python -m scripts.train_full_peak_models`. La ejecución se hizo con Python 3.14.8, NumPy 2.5.3, pandas 3.0.6, scikit-learn 1.9.1, joblib 1.6.0 y threadpoolctl 3.7.0.

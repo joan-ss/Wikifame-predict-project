@@ -1,0 +1,20 @@
+{
+  "excluded": {
+    "historical_only": 53700,
+    "horizon_outside_period": 3750
+  },
+  "splits": {
+    "train": {
+      "rows": 108750,
+      "positives": 9342
+    },
+    "validation": {
+      "rows": 26250,
+      "positives": 2307
+    },
+    "test": {
+      "rows": 26700,
+      "positives": 2165
+    }
+  }
+}
