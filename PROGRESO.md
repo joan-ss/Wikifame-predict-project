@@ -693,3 +693,11 @@ El global anticipó el 60,9 % de los episodios evaluables con una antelación me
 Pasaron las 36 pruebas del repositorio. También se verificaron las cuotas, la cobertura de fechas, los cortes temporales, los hashes y la reproducción de las puntuaciones y alertas al recargar los modelos guardados.
 
 Los CSV descargados ya están guardados en `data/raw/full/`. Para volver a descargarlos se puede ejecutar `python -m scripts.download_full_peak_data`. Para reconstruir el dataset, entrenar y evaluar con los datos guardados se usa `python -m scripts.train_full_peak_models`. La ejecución se hizo con Python 3.14.8, NumPy 2.5.3, pandas 3.0.6, scikit-learn 1.9.1, joblib 1.6.0 y threadpoolctl 3.7.0.
+
+## Presentación para clase · 9 de diciembre de 2026
+
+Se preparó una presentación en catalán de 19 diapositivas, con navegación por teclado, pantalla completa, modo lectura y guion de exposición. El archivo [WIKIFAME_PRESENTACIO.html](presentacio/WIKIFAME_PRESENTACIO.html) integra fuentes e imágenes para abrirlo sin conexión y sin PowerPoint. [Paquete con guion e instrucciones](presentacio/WIKIFAME_PRESENTACIO.zip).
+
+Se incorporaron los tres gráficos originales de `shap_values` (acierto, falsa alarma y falso negativo por ventana), las métricas del experimento completo y la simulación del medio digital con coste de 100 euros por artículo. Se distinguieron cobertura de episodios y precisión por ventana, puntuación y probabilidad calibrada, e ingresos supuestos y picos observados. El caso McLaren se describe como una ventana no detectada, sin afirmar que todas las ventanas del episodio fallaran.
+
+El diseño toma como referencia las tipografías Source Serif e Inter, el fondo claro y los acentos azules de la web QAOA/TSP indicada por el usuario. No se modificaron modelos, datos, umbrales ni predicciones, y no se recalculó SHAP. No procede una comparación de nuevas métricas. Se comprobó sintaxis JavaScript, 19 diapositivas y todas las referencias locales; no se pudo inspeccionar visualmente en navegador porque el servicio de acceso no estaba disponible. La publicación externa quedó bloqueada por revisión automática de permisos; se entrega la versión local.

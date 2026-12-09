@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import path from 'node:path';
+const mime=p=>p.endsWith('.png')?'image/png':p.endsWith('.woff2')?'font/woff2':p.endsWith('.csv')?'text/csv':p.endsWith('.json')?'application/json':'text/plain';
+const data=p=>'data:'+mime(p)+';base64,'+fs.readFileSync(path.join('dist',p)).toString('base64');
+let html=fs.readFileSync('dist/index.html','utf8');
+const css=fs.readFileSync('dist/style.css','utf8').replace(/url\('([^']+)'\)/g,(_,p)=>`url('${data(p)}')`);
+html=html.replace('<link rel="stylesheet" href="style.css">',`<style>${css}</style>`);
+html=html.replace('<script defer src="app.js"></script>','');
+html=html.replace(/(src|href)="(assets\/[^"#]+)"/g,(_,attr,p)=>`${attr}="${data(p)}"${attr==='href'?` download="${path.basename(p)}"`:''}`);
+html=html.replace('</body>',`<script>${fs.readFileSync('dist/app.js','utf8')}</script></body>`);
+fs.writeFileSync('WIKIFAME_PRESENTACIO.html',html);
+const refs=[...fs.readFileSync('dist/index.html','utf8').matchAll(/(?:src|href)="([^"#]+)"/g)].map(x=>x[1]).filter(x=>!x.startsWith('http'));
+for(const p of refs)if(!fs.existsSync(path.join('dist',p)))throw new Error('Missing asset: '+p);
+if((html.match(/<section class="slide /g)||[]).length!==19)throw new Error('Slide count');
+if(/(?:src|href)="assets\//.test(html))throw new Error('Offline asset not embedded');
+console.log(`19 slides, ${refs.length} local references verified. Offline HTML: ${fs.statSync('WIKIFAME_PRESENTACIO.html').size} bytes.`);

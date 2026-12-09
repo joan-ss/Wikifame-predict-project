@@ -1,0 +1,56 @@
+1. Podem anticipar els pics d’interès?
+Obrir amb el problema d’un mitjà digital: decidir avui sobre quin tema val la pena preparar un article. El projecte prediu l’inici d’un pic, no el nombre exacte de visites. Les visites provenen de Wikipedia en anglès.
+
+2. La pregunta que fem cada dia
+S’emet una predicció cada dia. El dia actual aporta informació però queda fora de l’horitzó objectiu. Les finestres consecutives se solapen: no són set experiments independents. Una puntuació alta ordena el risc; no hem verificat que sigui una probabilitat calibrada.
+
+3. Què considerem un pic?
+IQR significa rang interquartílic: percentil 75 menys percentil 25. La mediana i l’IQR es calculen amb visites originals, excloent el dia que s’avalua. Dies alts consecutius formen un episodi. Exemple il·lustratiu: mediana 1.000 i IQR 200 donen un llindar de 2.000; exactament 2.000 no és un dia alt. La regla és relativa a cada article.
+
+4. Les dades i el temps
+El pilot tenia 40 articles. Se’n van afegir 110 fins a arribar a 150, amb quotes per àmbit i subtema. Les sèries tenen 1.461 dates cadascuna, sense dies absents ni duplicats. Els articles del test també són presents en entrenament: mesurem generalització a dates futures, no a articles mai vistos. El test dels 40 articles inicials ja s’havia examinat en fases anteriors.
+
+5. Set variables per descriure el context
+Les variables exactes són peak_intensity_7, views_to_peak_threshold, weekday_traffic_ratio, recent_baseline_ratio, peak_start_rate_365d, prior_year_target_max_threshold_ratio i topic_type. Hi ha sis numèriques i una categòrica abans de codificar. peak_intensity_7 és (1+màxim de t−6 a t)/(1+mediana de t−36 a t−7). El tràfic del dia compara t amb t−7, t−14, t−21 i t−28, amb suavitzat +1. El nivell recent compara medianes amb +1. El període anual equivalent utilitza un desplaçament de 364 dies. Cap variable utilitza visites futures.
+
+6. Com aprèn el nostre model
+Gradient boosting ajusta arbres de manera seqüencial per reduir una funció de pèrdua. La versió histogram agrupa valors numèrics per trobar particions eficientment. Configuració guardada: 320 iteracions, taxa d’aprenentatge 0,05, màxim 4 fulles per arbre, mínim 60 mostres per fulla, regularització L2=5 i sense early stopping. No és un conjunt d’arbres independents com Random Forest. Un model global pot aprendre combinacions no lineals de variables.
+
+7. Com hem escollit el model
+AP és Average Precision: resumeix com el model ordena les finestres positives al llarg dels possibles llindars. S’escull el model amb AP de validació i el llindar que maximitza F1 de validació. El global seleccionat té AP 0,2783 de validació. Cada estratègia local combina cinc classificadors amb un llindar comú. La selecció de variables del pilot havia reutilitzat la validació: cal explicar aquest límit i no descriure tot el procés com un experiment cec nou.
+
+8. El model supera les referències simples
+No afirmem que el global guanyi totes les mètriques. AP, AUC-ROC i F1 mesuren coses diferents. AP és la mètrica de selecció. La referència aleatòria aproximada d’AP és la prevalença: 0,081 al test complet. Els llindars es fixen en validació, no es reajusten en test. Font: reports/peak_full/test_summary.csv.
+
+9. Què vol dir encertar?
+Un episodi queda cobert si hi ha alguna alerta en els set dies previs al seu inici. Les 3.043 alertes són files article-dia, no articles diferents. Diverses alertes poden apuntar al mateix episodi. La precisió és 824/3043; la cobertura és 187/307. La mediana de set dies es calcula només sobre episodis coberts i no garanteix set dies per a cada cas. Hi ha 336 episodis totals, però 29 no tenen les set dates de predicció disponibles al test i s’exclouen de cobertura.
+
+10. El rendiment varia segons l’àmbit
+Les diferències de prevalença i tipus de tema afecten l’AP. No comparem àmbits com si fossin idèntics. Els 110 articles nous donen una visió menys lligada al pilot, però ja formen part de l’entrenament. Els 40 articles del pilot donen AP 0,403, una diferència important per interpretar el resultat agregat.
+
+11. Com llegim una explicació SHAP
+La base dels tres gràfics és aproximadament 8,04 %. Els gràfics expliquen la puntuació del model, no la causa real d’un pic. El valor d’una variable i la seva contribució són diferents: una intensitat alta pot tenir una contribució petita o negativa en un context concret. Els gràfics indiquen SHAP exacte sobre les set variables amb una referència de 256 files; no s’ha recalculat SHAP per fer la presentació. La sortida es mostra en percentatge, però no s’ha calibrat com a probabilitat d’encert.
+
+12. Un encert: Billie Jean King Cup
+Data de predicció: 12 de novembre de 2025. Hi va haver un inici de pic en els set dies següents. La puntuació és 0,70864, superior al llindar original 0,16697 i als econòmics 0,39 i 0,25. La setmana equivalent aporta +23,38 punts i el patró del dia de la setmana +13,38. És una explicació d’un cas, no una importància global. Per mostrar el gràfic gran es pot clicar la imatge.
+
+13. Una falsa alarma: WOMAD
+World of Music, Arts and Dance, 24 de juliol de 2025. Puntuació 0,57287, però no hi va haver un inici de pic en l’horitzó segons la definició del projecte. La referència anual aporta +22,30 punts i el patró setmanal +12,70. No podem deduir que no hi hagués interès ni activitat: només que no es va complir la nostra etiqueta. Aquest cas evita presentar SHAP com una garantia d’encert.
+
+14. Un pic no detectat: McLaren
+2 d’agost de 2025. Puntuació 0,14957: per sota de 0,16697, 0,25 i 0,39. Hi va haver un inici en els set dies següents. La freqüència anual aporta +11,13 punts, però altres variables resten. Aquest dia és un fals negatiu per finestra; això per si sol no prova que cap altra data anterior anticipés el mateix episodi. El títol original parla de dos llindars econòmics.
+
+15. El cas d’un mitjà digital
+Es reutilitza el mateix model, sense entrenar-ne un de nou. La política ordena puntuacions cada dia, comprova el llindar i el pressupost restant. Espera set dies abans de tornar a actuar sobre el mateix tema per evitar comptar repetidament el mateix pic. El pressupost es reinicia cada dilluns. El llindar econòmic maximitza saldo en el primer semestre i es prova en el segon. Els dos mitjans difereixen tant en pressupost com en ingressos: no podem atribuir tot l’efecte a la mida.
+
+16. Un dia de decisions
+Aquests tres temes i puntuacions són il·lustratius, tal com indica el document de simulació. No són tres prediccions reals seleccionades del test. El mitjà gran assumeix una falsa alarma i dos encerts. El petit fa menys accions i deixa passar el cantant. Cal explicar ingrés brut i saldo net: els 300 o 600 euros no són benefici net.
+
+17. Sis mesos de simulació
+La precisió per acció és 23/51=45,1 % i 52/182=28,6 %. El punt d’equilibri és 100/300=33,3 % i 100/600=16,7 %, sota aquests supòsits. Hi ha tres i quatre setmanes amb pèrdues. La pèrdua màxima pressupostària seria 300 o 2.400 euros si es gastés tot i no s’encertés res: no confondre amb la pitjor setmana observada. Les referències freqüència històrica i pujada recent donen 0/−1.400 euros i 0/0. El test ja apareixia en informes anteriors: és una simulació retrospectiva, no una prova comercial prospectiva.
+
+18. Què hem aconseguit
+Tancar defensant el model actual sense prometre prediccions perfectes. No cal afegir variables per a aquesta presentació. Si es volgués ús real, faltaria una prova temporal nova i mesurar costos i ingressos propis del mitjà. Els resultats expliquen una utilitat condicionada, no una rendibilitat garantida. Obrir torn de preguntes.
+
+19. Fonts i material per a la defensa
+Aquesta diapositiva és material de suport, fora del tancament principal. Temps orientatiu: 15–20 minuts. Per escurçar, agrupar dades i selecció, i dedicar un minut a cada cas SHAP. Les notes són per assajar: amagar-les abans de projectar. Els gràfics originals es mantenen en castellà per preservar l’evidència.

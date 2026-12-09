@@ -1,0 +1,20 @@
+WIKIFAME · PRESENTACIÓ PER A CLASSE
+
+Obre WIKIFAME_PRESENTACIO.html amb Chrome, Edge o Firefox.
+És un únic fitxer amb els gràfics i les fonts integrats. No necessita internet ni PowerPoint.
+
+Fletxa dreta / espai: següent diapositiva.
+Fletxa esquerra: anterior.
+F: pantalla completa (també pots utilitzar F11).
+N: mostrar o amagar el guió per assajar. Amaga’l abans de projectar.
+L: mode lectura o diapositives.
+Inici / Final: primera o última diapositiva.
+Clica un gràfic SHAP per ampliar-lo. Esc per tancar-lo.
+Ctrl+P: versió d’impressió; el navegador permet desar-la com a PDF.
+
+19 diapositives, incloses portada i fonts. Durada orientativa: 15–20 minuts.
+El guió també es troba a guio-presentacio.txt.
+Els gràfics SHAP es conserven en el castellà original; la presentació i el guió són en català.
+
+Les fonts documentals es poden descarregar des de l’última diapositiva.
+La presentació no modifica els models ni recalcula SHAP.
